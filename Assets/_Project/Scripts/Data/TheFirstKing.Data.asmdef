@@ -1,0 +1,16 @@
+{
+    "name": "TheFirstKing.Data",
+    "rootNamespace": "TheFirstKing.Data",
+    "references": [
+        "GUID:31ce586f6e63d444c95ce9f3acbd0849"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
