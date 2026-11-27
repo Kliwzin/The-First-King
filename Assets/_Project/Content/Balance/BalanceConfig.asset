@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26cf0fcee210ac947b8ba30463ef2461, type: 3}
+  m_Name: BalanceConfig
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.BalanceConfigSO
+  _totalDays: 60
+  _startingResources:
+  - _type: 0
+    _amount: 150
+  - _type: 1
+    _amount: 100
+  - _type: 2
+    _amount: 120
+  - _type: 3
+    _amount: 80

@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1400595978}
   - component: {fileID: 1400595979}
+  - component: {fileID: 1400595980}
   m_Layer: 0
   m_Name: '[Bootstrap]'
   m_TagString: Untagged
@@ -159,6 +160,19 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1400595977}
   m_Enabled: 1
+--- !u!114 &1400595980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400595977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a7cddc9ca743bd47aceece004776981, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TheFirstKing.Infrastructure::TheFirstKing.Infrastructure.Bootstrap.GameInstaller
+  _balanceConfig: {fileID: 11400000, guid: 5907473c8f1568b4e94a992410ffb65b, type: 2}
 --- !u!1 &2000888712
 GameObject:
   m_ObjectHideFlags: 0
