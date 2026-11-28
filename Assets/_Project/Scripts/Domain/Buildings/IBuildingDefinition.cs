@@ -12,6 +12,8 @@ namespace TheFirstKing.Domain.Buildings
     /// The definition itself identifies the kind of building: two buildings are of the same
     /// kind when they share the same definition. A new building is therefore a new asset,
     /// with no enum or code to change.
+    /// What a level gives (resources per day, troops trained per day) is data of the definition,
+    /// so no code ever needs to ask "is this the barracks?".
     /// </remarks>
     public interface IBuildingDefinition
     {
@@ -42,5 +44,13 @@ namespace TheFirstKing.Domain.Buildings
         /// <returns>The resources produced per day. Empty for buildings that produce nothing.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="level"/> is outside the valid range.</exception>
         IReadOnlyList<ResourceAmount> GetDailyProduction(int level);
+
+        /// <summary>
+        /// Returns how many troops one building of this kind can finish training per day at a given level.
+        /// </summary>
+        /// <param name="level">From <see cref="Building.FirstLevel"/> to <see cref="MaxLevel"/>.</param>
+        /// <returns>The number of troops per day. Zero for buildings that do not train troops.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="level"/> is outside the valid range.</exception>
+        int GetDailyTrainingCapacity(int level);
     }
 }
