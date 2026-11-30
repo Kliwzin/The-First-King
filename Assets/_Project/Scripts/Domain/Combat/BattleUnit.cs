@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Domain.Units;
 
@@ -37,6 +38,16 @@ namespace TheFirstKing.Domain.Combat
             EnsureAtLeast(definition, definition.AttackRange, 1, nameof(IUnitDefinition.AttackRange));
             EnsureAtLeast(definition, definition.MoveTicks, 1, nameof(IUnitDefinition.MoveTicks));
             EnsureAtLeast(definition, definition.AttackTicks, 1, nameof(IUnitDefinition.AttackTicks));
+            EnsureAtLeast(definition, definition.MinAttackRange, 1, nameof(IUnitDefinition.MinAttackRange));
+            EnsureAtLeast(definition, definition.AreaRadius, 0, nameof(IUnitDefinition.AreaRadius));
+            EnsureAtLeast(definition, definition.ChargeDamagePercent, DamageModifier.NeutralPercent, nameof(IUnitDefinition.ChargeDamagePercent));
+            if (definition.MinAttackRange > definition.AttackRange)
+            {
+                throw new ArgumentException(
+                    $"'{definition}' has {nameof(IUnitDefinition.MinAttackRange)} = {definition.MinAttackRange}, "
+                    + $"more than {nameof(IUnitDefinition.AttackRange)} = {definition.AttackRange}: it could never hit anyone.",
+                    nameof(definition));
+            }
 
             Side = side;
             Position = position;
@@ -47,6 +58,11 @@ namespace TheFirstKing.Domain.Combat
             AttackRange = definition.AttackRange;
             MoveTicks = definition.MoveTicks;
             AttackTicks = definition.AttackTicks;
+            MinAttackRange = definition.MinAttackRange;
+            AreaRadius = definition.AreaRadius;
+            IsStationary = definition.IsStationary;
+            ChargeDamagePercent = definition.ChargeDamagePercent;
+            DamageModifiers = CopyDamageModifiers(definition);
         }
 
         /// <summary>
@@ -105,6 +121,37 @@ namespace TheFirstKing.Domain.Combat
         public int AttackTicks { get; }
 
         /// <summary>
+        /// The closest an enemy can be and still be hit, in tiles (1 = no minimum).
+        /// </summary>
+        public int MinAttackRange { get; }
+
+        /// <summary>
+        /// Radius of the area hit around the target (0 = only the target; 1 = 3×3).
+        /// </summary>
+        public int AreaRadius { get; }
+
+        /// <summary>
+        /// <c>true</c> when the unit never walks.
+        /// </summary>
+        public bool IsStationary { get; }
+
+        /// <summary>
+        /// Damage of the first attack, in percent of the normal hit (100 = no charge).
+        /// </summary>
+        public int ChargeDamagePercent { get; }
+
+        /// <summary>
+        /// Counters against some classes, at most one per class.
+        /// </summary>
+        public IReadOnlyList<DamageModifier> DamageModifiers { get; }
+
+        /// <summary>
+        /// <c>true</c> after the unit's first attack of the battle. Read by the charge,
+        /// which only boosts the first one.
+        /// </summary>
+        public bool HasAttacked { get; private set; }
+
+        /// <summary>
         /// <c>false</c> once health reaches 0.
         /// </summary>
         public bool IsAlive => Health > 0;
@@ -120,7 +167,8 @@ namespace TheFirstKing.Domain.Combat
         internal bool IsMoveReady => _moveCooldown == 0;
 
         /// <summary>
-        /// Tells whether <paramref name="target"/> is close enough to be hit from the current tile.
+        /// Tells whether <paramref name="target"/> can be hit from the current tile: not farther than
+        /// <see cref="AttackRange"/> and not closer than <see cref="MinAttackRange"/>.
         /// </summary>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="target"/> is null.</exception>
         public bool IsInAttackRange(BattleUnit target)
@@ -130,7 +178,8 @@ namespace TheFirstKing.Domain.Combat
                 throw new ArgumentNullException(nameof(target));
             }
 
-            return Position.ChebyshevDistanceTo(target.Position) <= AttackRange;
+            int distance = Position.ChebyshevDistanceTo(target.Position);
+            return distance >= MinAttackRange && distance <= AttackRange;
         }
 
         /// <summary>
@@ -172,11 +221,12 @@ namespace TheFirstKing.Domain.Combat
         }
 
         /// <summary>
-        /// Starts the attack cooldown after an attack.
+        /// Starts the attack cooldown after an attack and marks that the unit has attacked.
         /// </summary>
         internal void CompleteAttack()
         {
             _attackCooldown = AttackTicks;
+            HasAttacked = true;
         }
 
         /// <summary>
@@ -185,6 +235,28 @@ namespace TheFirstKing.Domain.Combat
         internal void CompleteMove()
         {
             _moveCooldown = MoveTicks;
+        }
+
+        private static DamageModifier[] CopyDamageModifiers(IUnitDefinition definition)
+        {
+            if (definition.DamageModifiers == null)
+            {
+                throw new ArgumentException($"'{definition}' has no list of {nameof(IUnitDefinition.DamageModifiers)} (use an empty one).", nameof(definition));
+            }
+
+            var copy = new List<DamageModifier>();
+            foreach (DamageModifier modifier in definition.DamageModifiers)
+            {
+                // Two rows for the same class would leave the result depending on their order.
+                if (copy.Exists(existing => existing.TargetClass == modifier.TargetClass))
+                {
+                    throw new ArgumentException($"'{definition}' has more than one damage modifier against {modifier.TargetClass}.", nameof(definition));
+                }
+
+                copy.Add(modifier);
+            }
+
+            return copy.ToArray();
         }
 
         private static void EnsureAtLeast(IUnitDefinition definition, int value, int minimum, string statName)

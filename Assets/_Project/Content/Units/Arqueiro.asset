@@ -24,3 +24,10 @@ MonoBehaviour:
   _attackRange: 4
   _moveTicks: 2
   _attackTicks: 2
+  _minAttackRange: 1
+  _areaRadius: 0
+  _isStationary: 0
+  _chargeDamagePercent: 100
+  _damageModifiers:
+  - _targetClass: 0
+    _percent: 150

@@ -115,8 +115,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _battleDisposables.Add(new ReserveListPresenter(_reserve, deployment, _playerUnits, context.ReserveList));
             _battleDisposables.Add(new DeployDragPresenter(deployment, _reserve, _playerUnits, context.ReserveDrag, context.BoardPointer));
 
-            // Counters arrive in Combat II as another IDamageCalculator, without touching the rest.
-            var unitFactory = new BattleUnitFactory(new BaseDamageCalculator());
+            // Counters are a damage calculator; area, charge and stationary troops are picked by the factory (T51).
+            var unitFactory = new BattleUnitFactory(new CounterDamageCalculator());
             var confirmPresenter = new ConfirmDeployPresenter(deployment, unitFactory, context.ConfirmButton);
             _battleDisposables.Add(confirmPresenter);
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheFirstKing.Data.Common;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Units;
@@ -34,11 +35,29 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Range in tiles (a diagonal counts as 1). 1 = melee.")]
         [SerializeField, Min(1)] private int _attackRange;
 
-        [Tooltip("Battle ticks to walk one tile.")]
+        [Tooltip("Battle ticks to walk one tile. Ignored when Is Stationary is on (keep it at 1).")]
         [SerializeField, Min(1)] private int _moveTicks;
 
         [Tooltip("Battle ticks between two attacks.")]
         [SerializeField, Min(1)] private int _attackTicks;
+
+        // The initial values below are also what existing assets get when these fields first appear.
+        [Header("Combat — special behaviours")]
+        [Tooltip("Closest an enemy can be and still be hit, in tiles. 1 = no minimum. Manganela: 2.")]
+        [SerializeField, Min(1)] private int _minAttackRange = 1;
+
+        [Tooltip("Radius of the area hit around the target. 0 = only the target; 1 = 3×3 (Manganela).")]
+        [SerializeField, Min(0)] private int _areaRadius;
+
+        [Tooltip("Never walks during a battle (Manganela).")]
+        [SerializeField] private bool _isStationary;
+
+        [Tooltip("Damage of the first attack, in percent of a normal hit. 100 = no charge; Cavaleiro: 200 (×2).")]
+        [SerializeField, Min(DamageModifier.NeutralPercent)] private int _chargeDamagePercent = DamageModifier.NeutralPercent;
+
+        [Header("Counters")]
+        [Tooltip("Extra damage against some classes (doc 03). At most one row per class; leave empty when there is none.")]
+        [SerializeField] private DamageModifierEntry[] _damageModifiers = Array.Empty<DamageModifierEntry>();
 
         public string DisplayName => _displayName;
 
@@ -62,5 +81,40 @@ namespace TheFirstKing.Data.Definitions
 
         /// <inheritdoc />
         public int AttackTicks => _attackTicks;
+
+        /// <inheritdoc />
+        public int MinAttackRange => _minAttackRange;
+
+        /// <inheritdoc />
+        public int AreaRadius => _areaRadius;
+
+        /// <inheritdoc />
+        public bool IsStationary => _isStationary;
+
+        /// <inheritdoc />
+        public int ChargeDamagePercent => _chargeDamagePercent;
+
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">Thrown when a row has a percentage below 1 (an empty row), naming the asset.</exception>
+        public IReadOnlyList<DamageModifier> DamageModifiers
+        {
+            get
+            {
+                var modifiers = new DamageModifier[_damageModifiers.Length];
+                for (int i = 0; i < _damageModifiers.Length; i++)
+                {
+                    try
+                    {
+                        modifiers[i] = _damageModifiers[i].ToDomain();
+                    }
+                    catch (ArgumentOutOfRangeException exception)
+                    {
+                        throw new InvalidOperationException($"'{name}': row {i} of Damage Modifiers is invalid ({exception.Message}).", exception);
+                    }
+                }
+
+                return modifiers;
+            }
+        }
     }
 }

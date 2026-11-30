@@ -3,8 +3,9 @@ using System;
 namespace TheFirstKing.Domain.Combat.Behaviours
 {
     /// <summary>
-    /// Deals the attacker's base damage, with no counters. Counters come with Combat II,
-    /// as another <see cref="IDamageCalculator"/>.
+    /// Deals the attacker's base damage, with no counters. The game uses
+    /// <see cref="CounterDamageCalculator"/>; this one keeps tests about movement and timing
+    /// independent of the counters.
     /// </summary>
     public sealed class BaseDamageCalculator : IDamageCalculator
     {

@@ -74,6 +74,44 @@ namespace TheFirstKing.Tests.EditMode.Combat.Behaviours
         }
 
         [Test]
+        public void TrySelectTarget_EnemyCloserThanMinimumRange_SkipsIt()
+        {
+            BattleUnit mangonel = TestBattle.Unit(BattleSide.Attacker, 2, 2, TestBattle.Mangonel());
+            BattleUnit atItsFeet = TestBattle.Unit(BattleSide.Defender, 3, 2);
+            BattleUnit fartherAway = TestBattle.Unit(BattleSide.Defender, 6, 2);
+
+            bool found = _selector.TrySelectTarget(mangonel, new[] { atItsFeet, fartherAway }, out BattleUnit target);
+
+            Assert.That(found, Is.True);
+            Assert.That(target, Is.SameAs(fartherAway));
+        }
+
+        [Test]
+        public void TrySelectTarget_EnemyExactlyAtMinimumRange_PicksIt()
+        {
+            BattleUnit mangonel = TestBattle.Unit(BattleSide.Attacker, 2, 2, TestBattle.Mangonel());
+            BattleUnit twoTilesAway = TestBattle.Unit(BattleSide.Defender, 4, 3);
+            BattleUnit fartherAway = TestBattle.Unit(BattleSide.Defender, 6, 2);
+
+            _selector.TrySelectTarget(mangonel, new[] { fartherAway, twoTilesAway }, out BattleUnit target);
+
+            Assert.That(target, Is.SameAs(twoTilesAway));
+        }
+
+        [Test]
+        public void TrySelectTarget_EveryEnemyTooClose_ReturnsFalseAndNull()
+        {
+            BattleUnit mangonel = TestBattle.Unit(BattleSide.Attacker, 2, 2, TestBattle.Mangonel());
+            BattleUnit right = TestBattle.Unit(BattleSide.Defender, 3, 2);
+            BattleUnit diagonal = TestBattle.Unit(BattleSide.Defender, 3, 3);
+
+            bool found = _selector.TrySelectTarget(mangonel, new[] { right, diagonal }, out BattleUnit target);
+
+            Assert.That(found, Is.False);
+            Assert.That(target, Is.Null);
+        }
+
+        [Test]
         public void TrySelectTarget_NullUnit_ThrowsArgumentNull()
         {
             Assert.Throws<ArgumentNullException>(() => _selector.TrySelectTarget(null, Array.Empty<BattleUnit>(), out _));
