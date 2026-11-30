@@ -179,6 +179,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f93834cbe8ec18a47a929a3992934104, type: 2}
   - {fileID: 11400000, guid: 03fdb592364ba744d8333115bd2f49d0, type: 2}
   - {fileID: 11400000, guid: ca4bfe3ebc95a834893b8fab8c28417e, type: 2}
+  _regions:
+  - {fileID: 11400000, guid: 7b8302ee98dbfbc46a6f66b3807acfa3, type: 2}
+  - {fileID: 11400000, guid: a793999cb541c1744b5a8a5424a64ece, type: 2}
+  - {fileID: 11400000, guid: 2a569d9356c838f44b4fa9818324fe29, type: 2}
+  - {fileID: 11400000, guid: 7f13d3d4494b71e459587f58158577d2, type: 2}
+  - {fileID: 11400000, guid: 64436adaa99de2f469aee5903f3d83ed, type: 2}
+  - {fileID: 11400000, guid: b66df8bbbdad25543b325012dbdf98ed, type: 2}
+  - {fileID: 11400000, guid: ef0bb89f077c44748a7888c929a94677, type: 2}
+  - {fileID: 11400000, guid: fed4a4b7a43823f40ad3086b5fe5a13d, type: 2}
+  - {fileID: 11400000, guid: 4476c9683fbff6b47b2d4be915f98869, type: 2}
+  - {fileID: 11400000, guid: c27637805b6645d45a986b45d6b78e32, type: 2}
+  - {fileID: 11400000, guid: 766da89bf104b6f468dc587fc04fc0d2, type: 2}
   _testGarrison:
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 2}

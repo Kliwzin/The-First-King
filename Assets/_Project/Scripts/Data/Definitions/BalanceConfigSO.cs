@@ -35,6 +35,9 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Troops the barracks can train from the start. Conquered regions unlock the others (Day 5).")]
         [SerializeField] private UnitDefinitionSO[] _unlockedUnits = Array.Empty<UnitDefinitionSO>();
 
+        [Tooltip("The region the player owns on day 1, where the village is (Guimarães).")]
+        [SerializeField] private RegionDefinitionSO _startingRegion;
+
         [Header("Village")]
         [Tooltip("Columns of the village grid.")]
         [SerializeField, Min(1)] private int _villageWidth;
@@ -87,6 +90,8 @@ namespace TheFirstKing.Data.Definitions
         public IReadOnlyList<UnitCountEntry> StartingUnits => _startingUnits;
 
         public IReadOnlyList<UnitDefinitionSO> UnlockedUnits => _unlockedUnits;
+
+        public RegionDefinitionSO StartingRegion => _startingRegion;
 
         /// <inheritdoc />
         public int VillageWidth => _villageWidth;

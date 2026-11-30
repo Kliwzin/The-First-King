@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 762d5837ee970a64d9ca5ae28b3322ff, type: 3}
+  m_Name: Leiria
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
+  _displayName: Leiria
+  _rewardText: Libera Besteiro
+  _mapPosition: {x: -110, y: 18}
+  _neighbours:
+  - {fileID: 11400000, guid: 7f13d3d4494b71e459587f58158577d2, type: 2}
+  - {fileID: 11400000, guid: 4476c9683fbff6b47b2d4be915f98869, type: 2}
+  _garrison:
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 2}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 2}

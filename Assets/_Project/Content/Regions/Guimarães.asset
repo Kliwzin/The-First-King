@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 762d5837ee970a64d9ca5ae28b3322ff, type: 3}
+  m_Name: "Guimar\xE3es"
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
+  _displayName: "Guimar\xE3es"
+  _rewardText: 
+  _mapPosition: {x: -50, y: 120}
+  _neighbours:
+  - {fileID: 11400000, guid: 2a569d9356c838f44b4fa9818324fe29, type: 2}
+  - {fileID: 11400000, guid: fed4a4b7a43823f40ad3086b5fe5a13d, type: 2}
+  _garrison: []

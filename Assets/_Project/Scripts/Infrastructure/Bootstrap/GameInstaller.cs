@@ -9,10 +9,12 @@ using TheFirstKing.Domain.Calendar;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Combat.Behaviours;
 using TheFirstKing.Domain.Economy;
+using TheFirstKing.Domain.Map;
 using TheFirstKing.Domain.Village;
 using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.HUD;
+using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -36,6 +38,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Tooltip("Every building the player can build, in the order of the build menu.")]
         [SerializeField] private BuildingDefinitionSO[] _buildings = Array.Empty<BuildingDefinitionSO>();
 
+        [Tooltip("The 11 regions of the map. The order does not matter: each region carries its own position.")]
+        [SerializeField] private RegionDefinitionSO[] _regions = Array.Empty<RegionDefinitionSO>();
+
         [Header("Temporary: test battle until the map arrives (Combat II)")]
         [Tooltip("The Moorish garrison of the test battle, each soldier on a tile of columns 7 to 9.")]
         [SerializeField] private GarrisonEntry[] _testGarrison = Array.Empty<GarrisonEntry>();
@@ -53,6 +58,11 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private VillageSelection _villageSelection;
         private IBuildingCatalog _buildingCatalog;
         private IUnitCatalog _unitCatalog;
+        private ConquestService _conquest;
+        private IRegionCatalog _regionCatalog;
+        private IUnitCatalog _battleUnitCatalog;
+        private MapSelection _mapSelection;
+        private MainNavigation _navigation;
 
         private MainSceneContext _mainContext;
         private IActionButtonView _testBattleButton;
@@ -65,6 +75,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             }
 
             CreateServices(_balanceConfig);
+            CreateMap(_balanceConfig);
             PlaceStartingBuildings(_balanceConfig);
             AddStartingUnits(_balanceConfig);
             CreatePresentationModels(_balanceConfig);
@@ -120,6 +131,51 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _calendar = new GameCalendar(dayPhases, config.TotalDays);
         }
 
+        private void CreateMap(BalanceConfigSO config)
+        {
+            for (int i = 0; i < _regions.Length; i++)
+            {
+                // Unity's own null check: an empty Inspector slot is not a plain C# null.
+                if (_regions[i] == null)
+                {
+                    throw new InvalidOperationException($"{nameof(GameInstaller)}: Regions element {i} is empty.");
+                }
+            }
+
+            if (config.StartingRegion == null)
+            {
+                throw new InvalidOperationException($"{config.name}: assign the Starting Region (Guimarães) in the Inspector.");
+            }
+
+            // Wrong borders (one-sided, outside the map, map in pieces) or a starting region missing from
+            // the list throw here, at startup, with the name of the asset.
+            var graph = new RegionGraph(_regions);
+            _conquest = new ConquestService(graph, config.StartingRegion);
+            ValidateGarrisons(config);
+        }
+
+        private void ValidateGarrisons(BalanceConfigSO config)
+        {
+            // The same rules as a real battle (defender zone, one soldier per tile, at least one),
+            // checked once for every region the player can attack, so a typo fails now and not mid-game.
+            foreach (RegionDefinitionSO region in _regions)
+            {
+                if (region == config.StartingRegion)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _ = new BattleDeployment(config, new Reserve(), region.Garrison);
+                }
+                catch (ArgumentException exception)
+                {
+                    throw new InvalidOperationException($"{region.name}: invalid garrison. {exception.Message}", exception);
+                }
+            }
+        }
+
         private void PlaceStartingBuildings(BalanceConfigSO config)
         {
             for (int i = 0; i < config.StartingBuildings.Count; i++)
@@ -154,6 +210,12 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _villageSelection = new VillageSelection();
             _buildingCatalog = new BuildingCatalog(_buildings);
             _unitCatalog = new UnitCatalog(config.UnlockedUnits);
+
+            // Every troop that can stand on a battle grid: the player's and those of every garrison.
+            _battleUnitCatalog = new UnitCatalog(config.UnlockedUnits.Concat(_regions.SelectMany(region => region.GarrisonUnits)).Distinct());
+            _regionCatalog = new RegionCatalog(_regions);
+            _mapSelection = new MapSelection();
+            _navigation = new MainNavigation();
         }
 
         private static IEnumerator LoadMainScene()
@@ -184,6 +246,12 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new BuildMenuPresenter(_buildingCatalog, _constructionService, _wallet, _buildingRegistry, _villageSelection, context.BuildMenu));
             _disposables.Add(new BuildingPanelPresenter(_villageSelection, _constructionService, _wallet, _buildingCatalog, context.BuildingPanel));
             _disposables.Add(new TrainingPanelPresenter(_villageSelection, _trainingService, _wallet, _trainingQueue, _reserve, _unitCatalog, context.TrainingPanel, context.TrainingOptions));
+
+            _disposables.Add(new RegionMapPresenter(_conquest, _regionCatalog, _balanceConfig.StartingRegion, _mapSelection, _navigation, context.RegionMap));
+            _disposables.Add(new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _reserve, _unitCatalog, context.RegionPanel));
+
+            // Last: every view of both screens has already been drawn while the whole scene was active.
+            _disposables.Add(new MainScreenPresenter(_navigation, _villageSelection, _mapSelection, context.Screens, context.MapButton));
 
             _testBattleButton = context.TestBattleButton;
             _testBattleButton.Clicked += HandleTestBattleClicked;

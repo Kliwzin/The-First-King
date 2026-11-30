@@ -32,6 +32,11 @@ namespace TheFirstKing.Presentation.Common
         private const string ReserveFormat = "Reserva: {0}";
         private const string BattleVictory = "Vitória!";
         private const string BattleDefeat = "Derrota!";
+        private const string OwnedRegionTitleFormat = "{0} (sua)";
+        private const string AttackRegionTitleFormat = "Tentar conquistar {0}?";
+        private const string LockedRegionTitleFormat = "{0} (bloqueada)";
+        private const string RegionRewardFormat = "Recompensa: {0}";
+        private const string GarrisonFormat = "Guarnição: {0}";
 
         // A battle tile is 32 px wide: only the first letters of a troop's name fit on its placeholder.
         private const int BattleUnitLabelLength = 3;
@@ -49,6 +54,14 @@ namespace TheFirstKing.Presentation.Common
         public static string EmptyTrainingQueue => "Na fila: nenhuma tropa";
 
         public static string EmptyReserve => "Reserva: vazia";
+
+        public static string NoRegionReward => "Recompensa: nenhuma";
+
+        public static string EmptyGarrison => "Guarnição: ninguém";
+
+        public static string LockedRegionDetails => "Conquiste uma região vizinha para poder atacar esta.";
+
+        public static string NoTroopsToAttack => "Sem tropas na reserva: treine no Quartel.";
 
         public static string Day(int day, int totalDays)
         {
@@ -191,6 +204,35 @@ namespace TheFirstKing.Presentation.Common
             }
 
             return unitName.Length <= BattleUnitLabelLength ? unitName : unitName.Substring(0, BattleUnitLabelLength);
+        }
+
+        /// <summary>The title of the panel of one of the player's regions: "Porto (sua)".</summary>
+        public static string OwnedRegionTitle(string regionName)
+        {
+            return string.Format(OwnedRegionTitleFormat, regionName);
+        }
+
+        /// <summary>The title of the panel of a region that can be attacked (GDD §5): "Tentar conquistar Porto?".</summary>
+        public static string AttackRegionTitle(string regionName)
+        {
+            return string.Format(AttackRegionTitleFormat, regionName);
+        }
+
+        public static string LockedRegionTitle(string regionName)
+        {
+            return string.Format(LockedRegionTitleFormat, regionName);
+        }
+
+        /// <summary>"Recompensa: +5 Ouro/dia", or "Recompensa: nenhuma" for an empty text.</summary>
+        public static string RegionReward(string rewardText)
+        {
+            return string.IsNullOrEmpty(rewardText) ? NoRegionReward : string.Format(RegionRewardFormat, rewardText);
+        }
+
+        /// <summary>"Guarnição: Infante ×2, Arqueiro ×1": the estimated strength of a region.</summary>
+        public static string Garrison(IReadOnlyList<string> unitCounts)
+        {
+            return unitCounts.Count == 0 ? EmptyGarrison : string.Format(GarrisonFormat, string.Join(ListSeparator, unitCounts));
         }
 
         public static string Lines(IReadOnlyList<string> lines)

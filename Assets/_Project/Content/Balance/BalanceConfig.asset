@@ -38,6 +38,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 89456911c68d1594bb2662087e75b27d, type: 2}
   - {fileID: 11400000, guid: 0c553d527fa972040b4da77763e6c77b, type: 2}
   - {fileID: 11400000, guid: 7298944313ae3db41bd1c7412bce1eca, type: 2}
+  _startingRegion: {fileID: 11400000, guid: 64436adaa99de2f469aee5903f3d83ed, type: 2}
   _villageWidth: 14
   _villageHeight: 8
   _copyCostIncreasePercent: 25

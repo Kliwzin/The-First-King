@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.HUD;
+using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
 using UnityEngine;
 
@@ -19,7 +21,18 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [SerializeField] private ResourceBarView _resourceBarView;
         [SerializeField] private DayPanelView _dayPanelView;
 
+        [Header("Screens")]
+        [Tooltip("Switches between the map and the village. Sits on this same [MainScene] object.")]
+        [SerializeField] private MainScreenView _mainScreenView;
+
+        [Header("Map")]
+        [SerializeField] private RegionMapView _regionMapView;
+        [SerializeField] private RegionPanelView _regionPanelView;
+
         [Header("Village")]
+        [Tooltip("The \"Mapa\" button of the village screen.")]
+        [SerializeField] private ActionButtonView _mapButton;
+
         [SerializeField] private VillageBoardView _villageBoardView;
         [SerializeField] private OptionListView _buildMenuView;
         [SerializeField] private BuildingPanelView _buildingPanelView;
@@ -29,9 +42,19 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Header("Temporary: opens the test battle until the map arrives (Combat II)")]
         [SerializeField] private ActionButtonView _testBattleButton;
 
+        private readonly List<GameObject> _hiddenRoots = new List<GameObject>();
+
         public IResourceBarView ResourceBar => Require(_resourceBarView, nameof(_resourceBarView));
 
         public IDayPanelView DayPanel => Require(_dayPanelView, nameof(_dayPanelView));
+
+        public IMainScreenView Screens => Require(_mainScreenView, nameof(_mainScreenView));
+
+        public IRegionMapView RegionMap => Require(_regionMapView, nameof(_regionMapView));
+
+        public IRegionPanelView RegionPanel => Require(_regionPanelView, nameof(_regionPanelView));
+
+        public IActionButtonView MapButton => Require(_mapButton, nameof(_mapButton));
 
         public IVillageBoardView VillageBoard => Require(_villageBoardView, nameof(_villageBoardView));
 
@@ -50,17 +73,34 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         public IActionButtonView TestBattleButton => Require(_testBattleButton, nameof(_testBattleButton));
 
         /// <summary>
-        /// Shows or hides the whole scene (camera, HUD, village board) while another scene is on screen,
-        /// keeping this object active. Hiding only the camera is not enough: the HUD canvas is
-        /// Screen Space – Overlay and would still be drawn, and the village board would still take clicks.
+        /// Hides the whole scene (camera, HUD, village board) while another scene is on screen, keeping this
+        /// object active, and later shows it again exactly as it was. Hiding only the camera is not enough:
+        /// the HUD canvas is Screen Space – Overlay and would still be drawn, and the village board would still
+        /// take clicks. Only the roots that were active come back, so a screen hidden by <see cref="MainScreenView"/>
+        /// (e.g. the village board while the map is on) stays hidden.
         /// </summary>
         public void SetSceneVisible(bool visible)
         {
+            if (visible)
+            {
+                foreach (GameObject root in _hiddenRoots)
+                {
+                    if (root != null)
+                    {
+                        root.SetActive(true);
+                    }
+                }
+
+                _hiddenRoots.Clear();
+                return;
+            }
+
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
-                if (root != gameObject)
+                if (root != gameObject && root.activeSelf)
                 {
-                    root.SetActive(visible);
+                    _hiddenRoots.Add(root);
+                    root.SetActive(false);
                 }
             }
         }
