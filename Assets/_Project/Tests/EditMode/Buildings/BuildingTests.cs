@@ -177,6 +177,22 @@ namespace TheFirstKing.Tests.EditMode.Buildings
             Assert.That(building.DailyTrainingCapacity, Is.EqualTo(8));
         }
 
+        [Test]
+        public void Occupies_CellOfItsFootprint_ReturnsTrue()
+        {
+            Building building = Building.CreateReady(CreateDefinition(3), new GridPosition(4, 2));
+
+            Assert.That(building.Occupies(new GridPosition(5, 3)), Is.True);
+        }
+
+        [Test]
+        public void Occupies_CellNextToIt_ReturnsFalse()
+        {
+            Building building = Building.CreateReady(CreateDefinition(3), new GridPosition(4, 2));
+
+            Assert.That(building.Occupies(new GridPosition(6, 3)), Is.False);
+        }
+
         private static void UpgradeOnce(Building building)
         {
             building.StartUpgrade();

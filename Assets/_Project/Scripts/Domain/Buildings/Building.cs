@@ -82,6 +82,16 @@ namespace TheFirstKing.Domain.Buildings
         public int DailyTrainingCapacity => Definition.GetDailyTrainingCapacity(Level);
 
         /// <summary>
+        /// Tells whether the building stands on a cell of the village grid.
+        /// </summary>
+        /// <param name="cell">The cell to check.</param>
+        /// <returns><c>true</c> when the cell is part of the building's area.</returns>
+        public bool Occupies(GridPosition cell)
+        {
+            return Definition.Footprint.Covers(Origin, cell);
+        }
+
+        /// <summary>
         /// Creates a finished building at <see cref="FirstLevel"/>, such as the buildings the village starts with.
         /// </summary>
         /// <param name="definition">The kind of building.</param>

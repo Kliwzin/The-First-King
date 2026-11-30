@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Data.Common;
+using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Game;
+using TheFirstKing.Domain.Village;
 using UnityEngine;
 
 namespace TheFirstKing.Data.Definitions
@@ -13,7 +15,7 @@ namespace TheFirstKing.Data.Definitions
     /// so every consumer depends only on the numbers it actually uses.
     /// </summary>
     [CreateAssetMenu(fileName = "BalanceConfig", menuName = "The First King/Balance Config")]
-    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings
+    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings, IVillageSettings, IBuildingCostSettings
     {
         [Header("Campaign")]
         [Tooltip("Number of playable days.")]
@@ -22,6 +24,29 @@ namespace TheFirstKing.Data.Definitions
         [Header("Starting state")]
         [Tooltip("One entry per resource. A resource left out starts at 0.")]
         [SerializeField] private ResourceAmountEntry[] _startingResources = Array.Empty<ResourceAmountEntry>();
+
+        [Tooltip("Buildings the village starts with: finished, at level 1 and free.")]
+        [SerializeField] private StartingBuildingEntry[] _startingBuildings = Array.Empty<StartingBuildingEntry>();
+
+        [Tooltip("Troops in the reserve at the start.")]
+        [SerializeField] private UnitCountEntry[] _startingUnits = Array.Empty<UnitCountEntry>();
+
+        [Tooltip("Troops the barracks can train from the start. Conquered regions unlock the others (Day 5).")]
+        [SerializeField] private UnitDefinitionSO[] _unlockedUnits = Array.Empty<UnitDefinitionSO>();
+
+        [Header("Village")]
+        [Tooltip("Columns of the village grid.")]
+        [SerializeField, Min(1)] private int _villageWidth;
+
+        [Tooltip("Rows of the village grid.")]
+        [SerializeField, Min(1)] private int _villageHeight;
+
+        [Header("Building prices")]
+        [Tooltip("Percent of the base cost added for each copy of the same kind that already exists.")]
+        [SerializeField, Min(0)] private int _copyCostIncreasePercent;
+
+        [Tooltip("Multiplier of the base cost for each upgrade. Element 0 = upgrade to level 2, element 1 = to level 3.")]
+        [SerializeField] private int[] _upgradeCostMultipliers = Array.Empty<int>();
 
         /// <inheritdoc />
         public int TotalDays => _totalDays;
@@ -33,14 +58,36 @@ namespace TheFirstKing.Data.Definitions
             {
                 // Built on every read so edits made in the Inspector are always picked up.
                 // It is read once per game session, so the allocation does not matter.
-                ResourceAmount[] amounts = new ResourceAmount[_startingResources.Length];
-                for (int i = 0; i < _startingResources.Length; i++)
-                {
-                    amounts[i] = _startingResources[i].ToDomain();
-                }
-
-                return amounts;
+                return ResourceAmountEntry.ToDomain(_startingResources);
             }
+        }
+
+        public IReadOnlyList<StartingBuildingEntry> StartingBuildings => _startingBuildings;
+
+        public IReadOnlyList<UnitCountEntry> StartingUnits => _startingUnits;
+
+        public IReadOnlyList<UnitDefinitionSO> UnlockedUnits => _unlockedUnits;
+
+        /// <inheritdoc />
+        public int VillageWidth => _villageWidth;
+
+        /// <inheritdoc />
+        public int VillageHeight => _villageHeight;
+
+        /// <inheritdoc />
+        public int CopyCostIncreasePercent => _copyCostIncreasePercent;
+
+        /// <inheritdoc />
+        public int GetUpgradeCostMultiplier(int targetLevel)
+        {
+            // Element 0 is the first upgrade, to the level after Building.FirstLevel.
+            int index = targetLevel - (Building.FirstLevel + 1);
+            if (index < 0 || index >= _upgradeCostMultipliers.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(targetLevel), targetLevel, $"'{name}' has no upgrade cost multiplier for level {targetLevel}.");
+            }
+
+            return _upgradeCostMultipliers[index];
         }
     }
 }

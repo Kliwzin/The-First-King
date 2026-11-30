@@ -87,5 +87,41 @@ namespace TheFirstKing.Tests.EditMode.Village
         {
             Assert.Throws<ArgumentNullException>(() => _registry.CountCopies(null));
         }
+    
+
+        [Test]
+        public void TryGetAt_CellOfABuilding_ReturnsThatBuilding()
+        {
+            Building farm = Building.CreateReady(_farm, new GridPosition(0, 0));
+            Building mine = Building.CreateReady(_mine, new GridPosition(4, 2));
+            _registry.Add(farm);
+            _registry.Add(mine);
+
+            bool found = _registry.TryGetAt(new GridPosition(5, 3), out Building building);
+
+            Assert.That(found, Is.True);
+            Assert.That(building, Is.SameAs(mine));
+        }
+
+        [Test]
+        public void TryGetAt_FreeCell_ReturnsFalseAndNull()
+        {
+            _registry.Add(Building.CreateReady(_farm, new GridPosition(0, 0)));
+
+            bool found = _registry.TryGetAt(new GridPosition(2, 0), out Building building);
+
+            Assert.That(found, Is.False);
+            Assert.That(building, Is.Null);
+        }
+
+        [Test]
+        public void TryGetAt_BuildingUnderConstruction_FindsIt()
+        {
+            Building farm = Building.CreateUnderConstruction(_farm, new GridPosition(1, 1));
+            _registry.Add(farm);
+
+            Assert.That(_registry.TryGetAt(new GridPosition(1, 1), out Building building), Is.True);
+            Assert.That(building, Is.SameAs(farm));
+        }
     }
 }

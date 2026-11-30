@@ -23,5 +23,24 @@ namespace TheFirstKing.Data.Common
         {
             return new ResourceAmount(_type, _amount);
         }
+
+        /// <summary>
+        /// Converts a list edited in the Inspector. A list that Unity left empty (null) becomes an empty array.
+        /// </summary>
+        public static ResourceAmount[] ToDomain(ResourceAmountEntry[] entries)
+        {
+            if (entries == null)
+            {
+                return Array.Empty<ResourceAmount>();
+            }
+
+            ResourceAmount[] amounts = new ResourceAmount[entries.Length];
+            for (int i = 0; i < entries.Length; i++)
+            {
+                amounts[i] = entries[i].ToDomain();
+            }
+
+            return amounts;
+        }
     }
 }

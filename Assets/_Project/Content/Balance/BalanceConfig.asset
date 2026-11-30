@@ -22,3 +22,23 @@ MonoBehaviour:
     _amount: 120
   - _type: 3
     _amount: 80
+  _startingBuildings:
+  - _definition: {fileID: 11400000, guid: 65d10501ff456ba46a7702e627e022b5, type: 2}
+    _origin: {x: 5, y: 3}
+  - _definition: {fileID: 11400000, guid: 03fdb592364ba744d8333115bd2f49d0, type: 2}
+    _origin: {x: 1, y: 1}
+  _startingUnits:
+  - _unit: {fileID: 11400000, guid: 89456911c68d1594bb2662087e75b27d, type: 2}
+    _count: 4
+  - _unit: {fileID: 11400000, guid: 0c553d527fa972040b4da77763e6c77b, type: 2}
+    _count: 2
+  - _unit: {fileID: 11400000, guid: 7298944313ae3db41bd1c7412bce1eca, type: 2}
+    _count: 2
+  _unlockedUnits:
+  - {fileID: 11400000, guid: 89456911c68d1594bb2662087e75b27d, type: 2}
+  - {fileID: 11400000, guid: 0c553d527fa972040b4da77763e6c77b, type: 2}
+  - {fileID: 11400000, guid: 7298944313ae3db41bd1c7412bce1eca, type: 2}
+  _villageWidth: 14
+  _villageHeight: 8
+  _copyCostIncreasePercent: 25
+  _upgradeCostMultipliers: 0200000004000000

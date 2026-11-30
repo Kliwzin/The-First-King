@@ -50,13 +50,22 @@ namespace TheFirstKing.Domain.Buildings
         /// <exception cref="InvalidOperationException">Thrown when called on a default-constructed footprint.</exception>
         public IEnumerable<GridPosition> GetCells(GridPosition origin)
         {
-            // default(Footprint) skips the constructor and has a 0×0 size, which would silently cover nothing.
-            if (Width < 1 || Height < 1)
-            {
-                throw new InvalidOperationException("This footprint was not created with a size.");
-            }
-
+            EnsureCreatedWithSize();
             return EnumerateCells(origin, Width, Height);
+        }
+
+        /// <summary>
+        /// Tells whether a building placed at <paramref name="origin"/> covers <paramref name="cell"/>.
+        /// </summary>
+        /// <param name="origin">The bottom-left cell of the building (lowest X and lowest Y).</param>
+        /// <param name="cell">The cell to check.</param>
+        /// <returns><c>true</c> when the cell is inside the area.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when called on a default-constructed footprint.</exception>
+        public bool Covers(GridPosition origin, GridPosition cell)
+        {
+            EnsureCreatedWithSize();
+            return cell.X >= origin.X && cell.X < origin.X + Width
+                && cell.Y >= origin.Y && cell.Y < origin.Y + Height;
         }
 
         /// <summary>
@@ -97,6 +106,15 @@ namespace TheFirstKing.Domain.Buildings
         public override string ToString()
         {
             return $"{Width}x{Height}";
+        }
+
+        private void EnsureCreatedWithSize()
+        {
+            // default(Footprint) skips the constructor and has a 0×0 size, which would silently cover nothing.
+            if (Width < 1 || Height < 1)
+            {
+                throw new InvalidOperationException("This footprint was not created with a size.");
+            }
         }
 
         // Separate iterator so the guard in GetCells runs immediately, not on the first MoveNext.

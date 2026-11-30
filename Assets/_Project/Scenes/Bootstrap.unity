@@ -173,6 +173,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TheFirstKing.Infrastructure::TheFirstKing.Infrastructure.Bootstrap.GameInstaller
   _balanceConfig: {fileID: 11400000, guid: 5907473c8f1568b4e94a992410ffb65b, type: 2}
+  _buildings:
+  - {fileID: 11400000, guid: 65d10501ff456ba46a7702e627e022b5, type: 2}
+  - {fileID: 11400000, guid: ce39341210a8ecb4193270c0c46a5bc7, type: 2}
+  - {fileID: 11400000, guid: f93834cbe8ec18a47a929a3992934104, type: 2}
+  - {fileID: 11400000, guid: 03fdb592364ba744d8333115bd2f49d0, type: 2}
+  - {fileID: 11400000, guid: ca4bfe3ebc95a834893b8fab8c28417e, type: 2}
 --- !u!1 &2000888712
 GameObject:
   m_ObjectHideFlags: 0

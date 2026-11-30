@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f3b464d6d8d10a479c8b112aa690591, type: 3}
+  m_Name: Pedreira
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.BuildingDefinitionSO
+  _displayName: Pedreira
+  _placeholderColor: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 1}
+  _width: 2
+  _height: 2
+  _baseCost:
+  - _type: 0
+    _amount: 50
+  _isUnique: 0
+  _levels:
+  - _dailyProduction:
+    - _type: 1
+      _amount: 15
+    _dailyTrainingCapacity: 0
+  - _dailyProduction:
+    - _type: 1
+      _amount: 25
+    _dailyTrainingCapacity: 0
+  - _dailyProduction:
+    - _type: 1
+      _amount: 35
+    _dailyTrainingCapacity: 0

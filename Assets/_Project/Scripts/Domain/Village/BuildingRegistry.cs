@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
+using TheFirstKing.Domain.Common;
 
 namespace TheFirstKing.Domain.Village
 {
     /// <summary>
-    /// Keeps the list of buildings that stand in the village. It only stores them:
-    /// it does not know tiles, prices or the placement rules.
+    /// Keeps the list of buildings that stand in the village. It only stores and looks them up:
+    /// it does not know which tiles are free, prices or the placement rules.
     /// </summary>
     public sealed class BuildingRegistry : IBuildingRegistry
     {
@@ -48,6 +49,22 @@ namespace TheFirstKing.Domain.Village
             }
 
             return copies;
+        }
+
+        /// <inheritdoc />
+        public bool TryGetAt(GridPosition cell, out Building building)
+        {
+            foreach (Building candidate in _buildings)
+            {
+                if (candidate.Occupies(cell))
+                {
+                    building = candidate;
+                    return true;
+                }
+            }
+
+            building = null;
+            return false;
         }
 
         /// <inheritdoc />

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
+using TheFirstKing.Domain.Common;
 
 namespace TheFirstKing.Domain.Village
 {
@@ -36,5 +37,13 @@ namespace TheFirstKing.Domain.Village
         /// <returns>How many buildings share this definition.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> is <c>null</c>.</exception>
         int CountCopies(IBuildingDefinition definition);
+
+        /// <summary>
+        /// Finds the building that stands on a cell, such as the one the player clicked.
+        /// </summary>
+        /// <param name="cell">The cell of the village grid.</param>
+        /// <param name="building">The building on that cell, or <c>null</c> when the cell is free.</param>
+        /// <returns><c>true</c> when a building stands on the cell.</returns>
+        bool TryGetAt(GridPosition cell, out Building building);
     }
 }

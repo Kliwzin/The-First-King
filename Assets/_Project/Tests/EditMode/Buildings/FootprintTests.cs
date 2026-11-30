@@ -51,5 +51,35 @@ namespace TheFirstKing.Tests.EditMode.Buildings
 
             Assert.Throws<InvalidOperationException>(() => footprint.GetCells(new GridPosition(0, 0)));
         }
+    
+
+        [TestCase(3, 1)]
+        [TestCase(4, 2)]
+        [TestCase(3, 2)]
+        public void Covers_CellInsideArea_ReturnsTrue(int x, int y)
+        {
+            var footprint = new Footprint(2, 2);
+
+            Assert.That(footprint.Covers(new GridPosition(3, 1), new GridPosition(x, y)), Is.True);
+        }
+
+        [TestCase(2, 1)]
+        [TestCase(5, 1)]
+        [TestCase(3, 0)]
+        [TestCase(3, 3)]
+        public void Covers_CellJustOutsideArea_ReturnsFalse(int x, int y)
+        {
+            var footprint = new Footprint(2, 2);
+
+            Assert.That(footprint.Covers(new GridPosition(3, 1), new GridPosition(x, y)), Is.False);
+        }
+
+        [Test]
+        public void Covers_DefaultFootprint_ThrowsInvalidOperation()
+        {
+            Footprint footprint = default;
+
+            Assert.Throws<InvalidOperationException>(() => footprint.Covers(new GridPosition(0, 0), new GridPosition(0, 0)));
+        }
     }
 }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Economy;
 
 namespace TheFirstKing.Presentation.Common
@@ -11,6 +13,36 @@ namespace TheFirstKing.Presentation.Common
     {
         private const string DayFormat = "Dia {0}/{1}";
         private const string ResourceFormat = "{0}: {1}";
+        private const string AmountFormat = "{0} {1}";
+        private const string ListSeparator = ", ";
+        private const string LineSeparator = "\n";
+        private const string NameAndCostFormat = "{0}\n{1}";
+        private const string AlreadyBuiltFormat = "{0}\n(já existe)";
+        private const string MarkerReadyFormat = "{0}\nNv {1}";
+        private const string MarkerUnderConstructionFormat = "{0}\nEm obra";
+        private const string MarkerUpgradingFormat = "{0}\nMelhorando";
+        private const string BuildingTitleFormat = "{0} (Nível {1})";
+        private const string UpgradeWorkFormat = "Melhorando para o nível {0}: fica pronta amanhã.";
+        private const string DailyProductionFormat = "Produz por dia: {0}";
+        private const string DailyTrainingFormat = "Treina por dia: {0} tropas";
+        private const string UpgradeFormat = "Melhorar: {0}";
+        private const string UnitCountFormat = "{0} ×{1}";
+        private const string TrainingQueueFormat = "Na fila: {0}";
+        private const string ReserveFormat = "Reserva: {0}";
+
+        public static string FreeOfCharge => "Grátis";
+
+        public static string ConstructionWork => "Em obra: fica pronta amanhã.";
+
+        public static string NoDailyOutput => "Não produz nada.";
+
+        public static string MaxLevelReached => "Nível máximo";
+
+        public static string UpgradeBlockedByWork => "Em obra";
+
+        public static string EmptyTrainingQueue => "Na fila: nenhuma tropa";
+
+        public static string EmptyReserve => "Reserva: vazia";
 
         public static string Day(int day, int totalDays)
         {
@@ -32,6 +64,107 @@ namespace TheFirstKing.Presentation.Common
                 ResourceType.Gold => "Ouro",
                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Resource has no display name.")
             };
+        }
+
+        /// <summary>"40 Madeira, 20 Pedra", or "Grátis" for an empty cost.</summary>
+        public static string Cost(ResourceCost cost)
+        {
+            if (cost == null)
+            {
+                throw new ArgumentNullException(nameof(cost));
+            }
+
+            return cost.Amounts.Count == 0 ? FreeOfCharge : Amounts(cost.Amounts);
+        }
+
+        /// <summary>"25 Comida, 10 Ouro".</summary>
+        public static string Amounts(IReadOnlyList<ResourceAmount> amounts)
+        {
+            if (amounts == null)
+            {
+                throw new ArgumentNullException(nameof(amounts));
+            }
+
+            var parts = new string[amounts.Count];
+            for (int i = 0; i < amounts.Count; i++)
+            {
+                parts[i] = string.Format(AmountFormat, amounts[i].Amount, ResourceName(amounts[i].Type));
+            }
+
+            return string.Join(ListSeparator, parts);
+        }
+
+        public static string BuildOption(string buildingName, ResourceCost cost)
+        {
+            return string.Format(NameAndCostFormat, buildingName, Cost(cost));
+        }
+
+        public static string BuildOptionAlreadyBuilt(string buildingName)
+        {
+            return string.Format(AlreadyBuiltFormat, buildingName);
+        }
+
+        /// <summary>The short label drawn over a building on the village grid.</summary>
+        public static string BuildingMarker(string buildingName, int level, BuildingStatus status)
+        {
+            return status switch
+            {
+                BuildingStatus.Ready => string.Format(MarkerReadyFormat, buildingName, level),
+                BuildingStatus.UnderConstruction => string.Format(MarkerUnderConstructionFormat, buildingName),
+                BuildingStatus.Upgrading => string.Format(MarkerUpgradingFormat, buildingName),
+                _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Building status has no label.")
+            };
+        }
+
+        public static string BuildingTitle(string buildingName, int level)
+        {
+            return string.Format(BuildingTitleFormat, buildingName, level);
+        }
+
+        public static string UpgradeWork(int targetLevel)
+        {
+            return string.Format(UpgradeWorkFormat, targetLevel);
+        }
+
+        public static string DailyProduction(IReadOnlyList<ResourceAmount> amounts)
+        {
+            return string.Format(DailyProductionFormat, Amounts(amounts));
+        }
+
+        public static string DailyTraining(int capacity)
+        {
+            return string.Format(DailyTrainingFormat, capacity);
+        }
+
+        public static string Upgrade(ResourceCost cost)
+        {
+            return string.Format(UpgradeFormat, Cost(cost));
+        }
+
+        public static string TrainOption(string unitName, ResourceCost cost)
+        {
+            return string.Format(NameAndCostFormat, unitName, Cost(cost));
+        }
+
+        /// <summary>"Espadachim ×4".</summary>
+        public static string UnitCount(string unitName, int count)
+        {
+            return string.Format(UnitCountFormat, unitName, count);
+        }
+
+        public static string TrainingQueue(IReadOnlyList<string> unitCounts)
+        {
+            return unitCounts.Count == 0 ? EmptyTrainingQueue : string.Format(TrainingQueueFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        public static string Reserve(IReadOnlyList<string> unitCounts)
+        {
+            return unitCounts.Count == 0 ? EmptyReserve : string.Format(ReserveFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        public static string Lines(IReadOnlyList<string> lines)
+        {
+            return string.Join(LineSeparator, lines);
         }
     }
 }
