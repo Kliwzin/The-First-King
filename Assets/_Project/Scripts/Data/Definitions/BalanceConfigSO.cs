@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TheFirstKing.Data.Common;
 using TheFirstKing.Domain.Buildings;
+using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Village;
@@ -15,7 +16,7 @@ namespace TheFirstKing.Data.Definitions
     /// so every consumer depends only on the numbers it actually uses.
     /// </summary>
     [CreateAssetMenu(fileName = "BalanceConfig", menuName = "The First King/Balance Config")]
-    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings, IVillageSettings, IBuildingCostSettings
+    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings, IVillageSettings, IBuildingCostSettings, IBattleSettings
     {
         [Header("Campaign")]
         [Tooltip("Number of playable days.")]
@@ -47,6 +48,16 @@ namespace TheFirstKing.Data.Definitions
 
         [Tooltip("Multiplier of the base cost for each upgrade. Element 0 = upgrade to level 2, element 1 = to level 3.")]
         [SerializeField] private int[] _upgradeCostMultipliers = Array.Empty<int>();
+
+        [Header("Battle")]
+        [Tooltip("Columns of the battle grid.")]
+        [SerializeField, Min(1)] private int _battleGridWidth;
+
+        [Tooltip("Rows of the battle grid.")]
+        [SerializeField, Min(1)] private int _battleGridHeight;
+
+        [Tooltip("Ticks before time is up. Time up = defeat of the attacker.")]
+        [SerializeField, Min(1)] private int _battleTickLimit;
 
         /// <inheritdoc />
         public int TotalDays => _totalDays;
@@ -89,5 +100,14 @@ namespace TheFirstKing.Data.Definitions
 
             return _upgradeCostMultipliers[index];
         }
+
+        /// <inheritdoc />
+        public int BattleGridWidth => _battleGridWidth;
+
+        /// <inheritdoc />
+        public int BattleGridHeight => _battleGridHeight;
+
+        /// <inheritdoc />
+        public int BattleTickLimit => _battleTickLimit;
     }
 }

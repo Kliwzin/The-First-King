@@ -18,3 +18,9 @@ MonoBehaviour:
     _amount: 15
   - _type: 3
     _amount: 8
+  _class: 0
+  _maxHealth: 100
+  _damage: 10
+  _attackRange: 1
+  _moveTicks: 2
+  _attackTicks: 2

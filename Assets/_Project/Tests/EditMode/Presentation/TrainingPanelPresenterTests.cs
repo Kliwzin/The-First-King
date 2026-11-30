@@ -6,7 +6,7 @@ using TheFirstKing.Domain.Common;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.Village;
-using TheFirstKing.Tests.EditMode.Army;
+using TheFirstKing.Tests.EditMode.Units;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {

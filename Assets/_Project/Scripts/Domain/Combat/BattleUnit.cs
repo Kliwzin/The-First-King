@@ -1,0 +1,198 @@
+using System;
+using TheFirstKing.Domain.Common;
+using TheFirstKing.Domain.Units;
+
+namespace TheFirstKing.Domain.Combat
+{
+    /// <summary>
+    /// One troop on the battle grid: its side, tile, current health, cooldowns and behaviours.
+    /// The stats are copied from the definition when the battle starts, so a battle is never
+    /// affected by edits to the definition while it runs.
+    /// </summary>
+    /// <remarks>
+    /// The tile and the cooldowns are changed only by <see cref="BattleGrid"/> and <see cref="BattleSimulation"/>
+    /// (internal members), so the grid and the units can never disagree about who stands where.
+    /// </remarks>
+    public sealed class BattleUnit
+    {
+        private int _attackCooldown;
+        private int _moveCooldown;
+
+        /// <summary>
+        /// Creates a unit with full health, ready to move and to attack on the first tick.
+        /// </summary>
+        /// <param name="definition">The kind of troop. Its stats must be valid (see <see cref="IUnitDefinition"/>).</param>
+        /// <param name="side">The army it fights for.</param>
+        /// <param name="position">The tile where it is deployed.</param>
+        /// <param name="behaviours">How it chooses a target, walks and attacks.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> or <paramref name="behaviours"/> is null.</exception>
+        /// <exception cref="ArgumentException">Thrown when a stat of the definition is out of range.</exception>
+        public BattleUnit(IUnitDefinition definition, BattleSide side, GridPosition position, UnitBehaviours behaviours)
+        {
+            Definition = definition ?? throw new ArgumentNullException(nameof(definition));
+            Behaviours = behaviours ?? throw new ArgumentNullException(nameof(behaviours));
+
+            EnsureAtLeast(definition, definition.MaxHealth, 1, nameof(IUnitDefinition.MaxHealth));
+            EnsureAtLeast(definition, definition.Damage, 0, nameof(IUnitDefinition.Damage));
+            EnsureAtLeast(definition, definition.AttackRange, 1, nameof(IUnitDefinition.AttackRange));
+            EnsureAtLeast(definition, definition.MoveTicks, 1, nameof(IUnitDefinition.MoveTicks));
+            EnsureAtLeast(definition, definition.AttackTicks, 1, nameof(IUnitDefinition.AttackTicks));
+
+            Side = side;
+            Position = position;
+            Class = definition.Class;
+            MaxHealth = definition.MaxHealth;
+            Health = definition.MaxHealth;
+            Damage = definition.Damage;
+            AttackRange = definition.AttackRange;
+            MoveTicks = definition.MoveTicks;
+            AttackTicks = definition.AttackTicks;
+        }
+
+        /// <summary>
+        /// The kind of troop. Survivors go back to the reserve by kind.
+        /// </summary>
+        public IUnitDefinition Definition { get; }
+
+        /// <summary>
+        /// The army it fights for.
+        /// </summary>
+        public BattleSide Side { get; }
+
+        /// <summary>
+        /// How it chooses a target, walks and attacks.
+        /// </summary>
+        public UnitBehaviours Behaviours { get; }
+
+        /// <summary>
+        /// The tile it stands on. Kept by <see cref="BattleGrid"/>.
+        /// </summary>
+        public GridPosition Position { get; internal set; }
+
+        /// <summary>
+        /// The combat class, used by counters.
+        /// </summary>
+        public UnitClass Class { get; }
+
+        /// <summary>
+        /// Health at the start of the battle.
+        /// </summary>
+        public int MaxHealth { get; }
+
+        /// <summary>
+        /// Current health, between 0 and <see cref="MaxHealth"/>.
+        /// </summary>
+        public int Health { get; private set; }
+
+        /// <summary>
+        /// Damage of one attack, before any modifier.
+        /// </summary>
+        public int Damage { get; }
+
+        /// <summary>
+        /// How far it can hit, in tiles (Chebyshev distance).
+        /// </summary>
+        public int AttackRange { get; }
+
+        /// <summary>
+        /// Ticks needed to walk one tile.
+        /// </summary>
+        public int MoveTicks { get; }
+
+        /// <summary>
+        /// Ticks between two attacks.
+        /// </summary>
+        public int AttackTicks { get; }
+
+        /// <summary>
+        /// <c>false</c> once health reaches 0.
+        /// </summary>
+        public bool IsAlive => Health > 0;
+
+        /// <summary>
+        /// <c>true</c> when the attack has recharged.
+        /// </summary>
+        internal bool IsAttackReady => _attackCooldown == 0;
+
+        /// <summary>
+        /// <c>true</c> when the unit can walk again.
+        /// </summary>
+        internal bool IsMoveReady => _moveCooldown == 0;
+
+        /// <summary>
+        /// Tells whether <paramref name="target"/> is close enough to be hit from the current tile.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="target"/> is null.</exception>
+        public bool IsInAttackRange(BattleUnit target)
+        {
+            if (target == null)
+            {
+                throw new ArgumentNullException(nameof(target));
+            }
+
+            return Position.ChebyshevDistanceTo(target.Position) <= AttackRange;
+        }
+
+        /// <summary>
+        /// Loses health. Health never goes below 0.
+        /// Called by attack behaviours; the simulation takes dead units off the grid.
+        /// </summary>
+        /// <param name="amount">Damage to take. Must not be negative.</param>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="amount"/> is negative.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the unit is already dead.</exception>
+        public void ReceiveDamage(int amount)
+        {
+            if (amount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(amount), amount, "Damage cannot be negative.");
+            }
+
+            if (!IsAlive)
+            {
+                throw new InvalidOperationException("A dead unit cannot be hit.");
+            }
+
+            Health = Math.Max(0, Health - amount);
+        }
+
+        /// <summary>
+        /// Counts one tick down on both cooldowns. Called once per tick, before the unit acts.
+        /// </summary>
+        internal void AdvanceCooldowns()
+        {
+            if (_attackCooldown > 0)
+            {
+                _attackCooldown--;
+            }
+
+            if (_moveCooldown > 0)
+            {
+                _moveCooldown--;
+            }
+        }
+
+        /// <summary>
+        /// Starts the attack cooldown after an attack.
+        /// </summary>
+        internal void CompleteAttack()
+        {
+            _attackCooldown = AttackTicks;
+        }
+
+        /// <summary>
+        /// Starts the move cooldown after walking one tile.
+        /// </summary>
+        internal void CompleteMove()
+        {
+            _moveCooldown = MoveTicks;
+        }
+
+        private static void EnsureAtLeast(IUnitDefinition definition, int value, int minimum, string statName)
+        {
+            if (value < minimum)
+            {
+                throw new ArgumentException($"'{definition}' has {statName} = {value}; the minimum is {minimum}.", nameof(definition));
+            }
+        }
+    }
+}

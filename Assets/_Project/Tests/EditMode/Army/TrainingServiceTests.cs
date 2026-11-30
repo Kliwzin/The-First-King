@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Units;
+using TheFirstKing.Tests.EditMode.Units;
 
 namespace TheFirstKing.Tests.EditMode.Army
 {

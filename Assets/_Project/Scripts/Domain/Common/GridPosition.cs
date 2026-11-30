@@ -34,6 +34,17 @@ namespace TheFirstKing.Domain.Common
         public int Y { get; }
 
         /// <summary>
+        /// The number of king moves between two cells: a diagonal step counts as 1 (Chebyshev distance).
+        /// It is the distance used for attack ranges (doc 03).
+        /// </summary>
+        /// <param name="other">The other cell.</param>
+        /// <returns>The larger of the column difference and the row difference. 0 for the same cell.</returns>
+        public int ChebyshevDistanceTo(GridPosition other)
+        {
+            return Math.Max(Math.Abs(X - other.X), Math.Abs(Y - other.Y));
+        }
+
+        /// <summary>
         /// Returns <c>true</c> when both operands point to the same cell.
         /// </summary>
         public static bool operator ==(GridPosition left, GridPosition right)

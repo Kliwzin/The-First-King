@@ -42,3 +42,6 @@ MonoBehaviour:
   _villageHeight: 8
   _copyCostIncreasePercent: 25
   _upgradeCostMultipliers: 0200000004000000
+  _battleGridWidth: 10
+  _battleGridHeight: 6
+  _battleTickLimit: 120
