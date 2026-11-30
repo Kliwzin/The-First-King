@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
+using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Economy;
 
 namespace TheFirstKing.Presentation.Common
@@ -29,6 +30,11 @@ namespace TheFirstKing.Presentation.Common
         private const string UnitCountFormat = "{0} ×{1}";
         private const string TrainingQueueFormat = "Na fila: {0}";
         private const string ReserveFormat = "Reserva: {0}";
+        private const string BattleVictory = "Vitória!";
+        private const string BattleDefeat = "Derrota!";
+
+        // A battle tile is 32 px wide: only the first letters of a troop's name fit on its placeholder.
+        private const int BattleUnitLabelLength = 3;
 
         public static string FreeOfCharge => "Grátis";
 
@@ -160,6 +166,31 @@ namespace TheFirstKing.Presentation.Common
         public static string Reserve(IReadOnlyList<string> unitCounts)
         {
             return unitCounts.Count == 0 ? EmptyReserve : string.Format(ReserveFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        /// <summary>The simple text shown when a battle ends (the player always attacks).</summary>
+        public static string BattleResult(BattleOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case BattleOutcome.AttackerVictory:
+                    return BattleVictory;
+                case BattleOutcome.DefenderVictory:
+                    return BattleDefeat;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "The battle has not ended.");
+            }
+        }
+
+        /// <summary>"Esp" for "Espadachim": the label of a troop's placeholder on the battle grid.</summary>
+        public static string BattleUnitLabel(string unitName)
+        {
+            if (unitName == null)
+            {
+                throw new ArgumentNullException(nameof(unitName));
+            }
+
+            return unitName.Length <= BattleUnitLabelLength ? unitName : unitName.Substring(0, BattleUnitLabelLength);
         }
 
         public static string Lines(IReadOnlyList<string> lines)

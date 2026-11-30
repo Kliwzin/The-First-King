@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Common;
+using TheFirstKing.Presentation.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -71,7 +72,7 @@ namespace TheFirstKing.Presentation.Village
 
         public event Action CancelRequested;
 
-        private VillageBoardLayout Layout => new VillageBoardLayout(transform.position, _cellSize);
+        private BoardLayout Layout => new BoardLayout(transform.position, _cellSize);
 
         private void Awake()
         {

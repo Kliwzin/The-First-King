@@ -5,7 +5,8 @@ using TheFirstKing.Domain.Units;
 namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
-    /// The troops the barracks can train, in menu order, plus their names for the screen.
+    /// A list of troops, in display order, plus their names for the screen.
+    /// The barracks gets the unlocked troops; the battle gets every troop that can stand on the grid.
     /// </summary>
     public interface IUnitCatalog
     {

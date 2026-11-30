@@ -13,7 +13,7 @@ namespace TheFirstKing.Domain.Combat.Behaviours
     /// The behaviours of Combat II (area, charge, stationary) are chosen here too, from new stats,
     /// so the simulation does not change.
     /// </remarks>
-    public sealed class BattleUnitFactory
+    public sealed class BattleUnitFactory : IBattleUnitFactory
     {
         // Range 1 = an adjacent tile, diagonals included (Chebyshev distance). Not a balance number.
         private const int MeleeRange = 1;

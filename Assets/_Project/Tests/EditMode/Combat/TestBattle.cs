@@ -18,6 +18,9 @@ namespace TheFirstKing.Tests.EditMode.Combat
         public const int GridHeight = 6;
         public const int TickLimit = 120;
 
+        // Deploy zones from doc 03: columns 0–2 for the player, 7–9 for the garrison.
+        public const int DeployColumns = 3;
+
         public static BattleUnit Unit(BattleSide side, int x, int y, IUnitDefinition definition = null)
         {
             var factory = new BattleUnitFactory(new BaseDamageCalculator());

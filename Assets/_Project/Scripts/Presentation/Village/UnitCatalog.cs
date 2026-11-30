@@ -7,7 +7,7 @@ using TheFirstKing.Domain.Units;
 namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
-    /// Unit catalog made from the troop assets the barracks can train.
+    /// Unit catalog made from troop assets.
     /// </summary>
     public sealed class UnitCatalog : IUnitCatalog
     {
@@ -50,7 +50,7 @@ namespace TheFirstKing.Presentation.Village
                 }
             }
 
-            throw new ArgumentException($"Unit '{unit}' is not in the unit catalog (Balance Config → Unlocked Units).", nameof(unit));
+            throw new ArgumentException($"Unit '{unit}' is not in the unit catalog.", nameof(unit));
         }
     }
 }

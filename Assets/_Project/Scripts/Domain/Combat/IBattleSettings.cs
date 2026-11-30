@@ -1,7 +1,7 @@
 namespace TheFirstKing.Domain.Combat
 {
     /// <summary>
-    /// The general battle numbers (doc 03): grid size and time limit.
+    /// The general battle numbers (doc 03): grid size, deploy zones and time limit.
     /// </summary>
     /// <remarks>
     /// Declared in the Domain and implemented by the balance config in the Data layer,
@@ -23,5 +23,16 @@ namespace TheFirstKing.Domain.Combat
         /// Number of ticks after which the battle ends as a defeat of the attacker. At least 1.
         /// </summary>
         int BattleTickLimit { get; }
+
+        /// <summary>
+        /// How many columns, counted from the left edge, the attacker (the player) can deploy on. At least 1.
+        /// </summary>
+        int AttackerDeployColumns { get; }
+
+        /// <summary>
+        /// How many columns, counted from the right edge, hold the defenders. At least 1.
+        /// The two zones must not overlap.
+        /// </summary>
+        int DefenderDeployColumns { get; }
     }
 }

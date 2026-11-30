@@ -48,5 +48,35 @@ namespace TheFirstKing.Domain.Army
             _counts[unit] = newCount;
             CountChanged?.Invoke(unit, newCount);
         }
+
+        /// <inheritdoc />
+        public bool TryRemove(IUnitDefinition unit, int count)
+        {
+            if (unit == null)
+            {
+                throw new ArgumentNullException(nameof(unit));
+            }
+
+            if (count < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(count), count, "Cannot remove a negative number of troops.");
+            }
+
+            int currentCount = GetCount(unit);
+            if (count > currentCount)
+            {
+                return false;
+            }
+
+            if (count == 0)
+            {
+                return true;
+            }
+
+            int newCount = currentCount - count;
+            _counts[unit] = newCount;
+            CountChanged?.Invoke(unit, newCount);
+            return true;
+        }
     }
 }

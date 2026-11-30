@@ -88,5 +88,77 @@ namespace TheFirstKing.Tests.EditMode.Army
         {
             Assert.Throws<ArgumentNullException>(() => _reserve.GetCount(null));
         }
+
+        [Test]
+        public void TryRemove_EnoughTroops_DecreasesCountAndRaisesEvent()
+        {
+            _reserve.Add(_swordsman, 4);
+
+            bool removed = _reserve.TryRemove(_swordsman, 1);
+
+            Assert.That(removed, Is.True);
+            Assert.That(_reserve.GetCount(_swordsman), Is.EqualTo(3));
+            Assert.That(_changes[1], Is.EqualTo(((IUnitDefinition)_swordsman, 3)));
+        }
+
+        [Test]
+        public void TryRemove_AllTroops_LeavesZero()
+        {
+            _reserve.Add(_archer, 2);
+
+            bool removed = _reserve.TryRemove(_archer, 2);
+
+            Assert.That(removed, Is.True);
+            Assert.That(_reserve.GetCount(_archer), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TryRemove_MoreThanAvailable_ReturnsFalseAndKeepsCount()
+        {
+            _reserve.Add(_archer, 2);
+
+            bool removed = _reserve.TryRemove(_archer, 3);
+
+            Assert.That(removed, Is.False);
+            Assert.That(_reserve.GetCount(_archer), Is.EqualTo(2));
+            Assert.That(_changes.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TryRemove_KindNeverAdded_ReturnsFalse()
+        {
+            Assert.That(_reserve.TryRemove(_swordsman, 1), Is.False);
+            Assert.That(_changes, Is.Empty);
+        }
+
+        [Test]
+        public void TryRemove_Zero_ReturnsTrueWithoutEvent()
+        {
+            Assert.That(_reserve.TryRemove(_swordsman, 0), Is.True);
+            Assert.That(_changes, Is.Empty);
+        }
+
+        [Test]
+        public void TryRemove_OtherKind_IsNotAffected()
+        {
+            _reserve.Add(_swordsman, 4);
+            _reserve.Add(_archer, 2);
+
+            _reserve.TryRemove(_swordsman, 1);
+
+            Assert.That(_reserve.GetCount(_archer), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void TryRemove_NegativeCount_ThrowsArgumentOutOfRange()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => _reserve.TryRemove(_swordsman, -1));
+        }
+
+        [Test]
+        public void TryRemove_NullUnit_ThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => _reserve.TryRemove(null, 1));
+        }
     }
 }

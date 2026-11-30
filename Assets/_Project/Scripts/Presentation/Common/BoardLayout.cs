@@ -2,15 +2,15 @@ using System;
 using TheFirstKing.Domain.Common;
 using UnityEngine;
 
-namespace TheFirstKing.Presentation.Village
+namespace TheFirstKing.Presentation.Common
 {
     /// <summary>
-    /// Converts between cells of the village grid and world positions.
+    /// Converts between cells of a board (the village grid or the battle grid) and world positions.
     /// The origin is the bottom-left corner of cell (0, 0); cells grow right (X) and up (Y), as in the domain.
     /// </summary>
-    public readonly struct VillageBoardLayout
+    public readonly struct BoardLayout
     {
-        public VillageBoardLayout(Vector3 origin, float cellSize)
+        public BoardLayout(Vector3 origin, float cellSize)
         {
             if (cellSize <= 0f)
             {

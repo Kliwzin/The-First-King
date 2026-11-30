@@ -179,6 +179,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f93834cbe8ec18a47a929a3992934104, type: 2}
   - {fileID: 11400000, guid: 03fdb592364ba744d8333115bd2f49d0, type: 2}
   - {fileID: 11400000, guid: ca4bfe3ebc95a834893b8fab8c28417e, type: 2}
+  _testGarrison:
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 2}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 2}
 --- !u!1 &2000888712
 GameObject:
   m_ObjectHideFlags: 0

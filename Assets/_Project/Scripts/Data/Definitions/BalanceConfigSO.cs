@@ -59,6 +59,15 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Ticks before time is up. Time up = defeat of the attacker.")]
         [SerializeField, Min(1)] private int _battleTickLimit;
 
+        [Tooltip("Columns on the left where the player deploys (3 = columns 0 to 2).")]
+        [SerializeField, Min(1)] private int _attackerDeployColumns;
+
+        [Tooltip("Columns on the right that hold the garrison (3 = columns 7 to 9 on a 10-column grid).")]
+        [SerializeField, Min(1)] private int _defenderDeployColumns;
+
+        [Tooltip("Real seconds per battle tick at normal speed. The 2x speed halves it.")]
+        [SerializeField, Min(0.01f)] private float _battleTickSeconds;
+
         /// <inheritdoc />
         public int TotalDays => _totalDays;
 
@@ -109,5 +118,17 @@ namespace TheFirstKing.Data.Definitions
 
         /// <inheritdoc />
         public int BattleTickLimit => _battleTickLimit;
+
+        /// <inheritdoc />
+        public int AttackerDeployColumns => _attackerDeployColumns;
+
+        /// <inheritdoc />
+        public int DefenderDeployColumns => _defenderDeployColumns;
+
+        /// <summary>
+        /// Real seconds per tick at normal speed, used by the battle runner on the screen.
+        /// The domain counts ticks and never needs seconds, so this stays outside <see cref="IBattleSettings"/>.
+        /// </summary>
+        public float BattleTickSeconds => _battleTickSeconds;
     }
 }

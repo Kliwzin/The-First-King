@@ -45,3 +45,6 @@ MonoBehaviour:
   _battleGridWidth: 10
   _battleGridHeight: 6
   _battleTickLimit: 120
+  _attackerDeployColumns: 3
+  _defenderDeployColumns: 3
+  _battleTickSeconds: 0.5
