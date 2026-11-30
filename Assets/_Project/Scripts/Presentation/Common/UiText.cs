@@ -37,6 +37,10 @@ namespace TheFirstKing.Presentation.Common
         private const string LockedRegionTitleFormat = "{0} (bloqueada)";
         private const string RegionRewardFormat = "Recompensa: {0}";
         private const string GarrisonFormat = "Guarnição: {0}";
+        private const string RegionConqueredFormat = "{0} agora é sua!";
+        private const string RegionHeldFormat = "{0} resistiu ao ataque.";
+        private const string SurvivorsFormat = "Voltaram à reserva: {0}";
+        private const string LossesFormat = "Perdas: {0}";
 
         // A battle tile is 32 px wide: only the first letters of a troop's name fit on its placeholder.
         private const int BattleUnitLabelLength = 3;
@@ -62,6 +66,10 @@ namespace TheFirstKing.Presentation.Common
         public static string LockedRegionDetails => "Conquiste uma região vizinha para poder atacar esta.";
 
         public static string NoTroopsToAttack => "Sem tropas na reserva: treine no Quartel.";
+
+        public static string NoSurvivors => "Voltaram à reserva: ninguém";
+
+        public static string NoLosses => "Perdas: nenhuma";
 
         public static string Day(int day, int totalDays)
         {
@@ -181,7 +189,7 @@ namespace TheFirstKing.Presentation.Common
             return unitCounts.Count == 0 ? EmptyReserve : string.Format(ReserveFormat, string.Join(ListSeparator, unitCounts));
         }
 
-        /// <summary>The simple text shown when a battle ends (the player always attacks).</summary>
+        /// <summary>The title of the result panel (the player always attacks).</summary>
         public static string BattleResult(BattleOutcome outcome)
         {
             switch (outcome)
@@ -233,6 +241,30 @@ namespace TheFirstKing.Presentation.Common
         public static string Garrison(IReadOnlyList<string> unitCounts)
         {
             return unitCounts.Count == 0 ? EmptyGarrison : string.Format(GarrisonFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        /// <summary>"Porto agora é sua!": the first line of the result panel after a victory.</summary>
+        public static string RegionConquered(string regionName)
+        {
+            return string.Format(RegionConqueredFormat, regionName);
+        }
+
+        /// <summary>"Porto resistiu ao ataque.": the first line of the result panel after a defeat.</summary>
+        public static string RegionHeld(string regionName)
+        {
+            return string.Format(RegionHeldFormat, regionName);
+        }
+
+        /// <summary>"Voltaram à reserva: Espadachim ×3", or "ninguém".</summary>
+        public static string Survivors(IReadOnlyList<string> unitCounts)
+        {
+            return unitCounts.Count == 0 ? NoSurvivors : string.Format(SurvivorsFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        /// <summary>"Perdas: Arqueiro ×1", or "nenhuma".</summary>
+        public static string Losses(IReadOnlyList<string> unitCounts)
+        {
+            return unitCounts.Count == 0 ? NoLosses : string.Format(LossesFormat, string.Join(ListSeparator, unitCounts));
         }
 
         public static string Lines(IReadOnlyList<string> lines)

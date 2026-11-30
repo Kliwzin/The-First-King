@@ -116,6 +116,14 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void Simulation_IsTheBattleBeingPlayed()
+        {
+            BattlePlayback playback = CreatePlayback(_simulation);
+
+            Assert.That(playback.Simulation, Is.SameAs(_simulation));
+        }
+
+        [Test]
         public void IsFinished_BattleInProgress_IsFalse()
         {
             _playback.Advance(TickSeconds);

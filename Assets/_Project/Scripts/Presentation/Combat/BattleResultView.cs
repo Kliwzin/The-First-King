@@ -1,27 +1,55 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
-    /// Passive view: the victory or defeat text. Empty until the battle ends,
-    /// whatever placeholder text the scene shows in the editor.
+    /// Passive view of the result panel. Leave the panel active in the scene: it hides itself when the scene loads
+    /// and the presenter shows it when the battle ends. The button's label ("Continuar") is a fixed scene text.
     /// </summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(TextMeshProUGUI))]
     public sealed class BattleResultView : MonoBehaviour, IBattleResultView
     {
-        private TMP_Text _text;
+        [SerializeField] private TMP_Text _titleText;
+        [SerializeField] private TMP_Text _detailsText;
+        [SerializeField] private Button _continueButton;
+
+        public event Action ContinueClicked;
 
         private void Awake()
         {
-            _text = GetComponent<TextMeshProUGUI>();
-            _text.text = string.Empty;
+            // Wired in code, not in the button's OnClick list, so the connection is visible in the source.
+            _continueButton.onClick.AddListener(HandleContinueButtonClicked);
+
+            // Hidden during the deploy, whatever the scene shows in the editor.
+            gameObject.SetActive(false);
         }
 
-        public void ShowResult(string text)
+        private void OnDestroy()
         {
-            _text.text = text;
+            _continueButton.onClick.RemoveListener(HandleContinueButtonClicked);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
+        }
+
+        public void SetTitle(string text)
+        {
+            _titleText.text = text;
+        }
+
+        public void SetDetails(string text)
+        {
+            _detailsText.text = text;
+        }
+
+        private void HandleContinueButtonClicked()
+        {
+            ContinueClicked?.Invoke();
         }
     }
 }

@@ -63,6 +63,27 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void ResultLines_Name_SayWhatHappened()
+        {
+            Assert.That(UiText.RegionConquered("Porto"), Is.EqualTo("Porto agora é sua!"));
+            Assert.That(UiText.RegionHeld("Porto"), Is.EqualTo("Porto resistiu ao ataque."));
+        }
+
+        [Test]
+        public void SurvivorsAndLosses_Counts_ListThem()
+        {
+            Assert.That(UiText.Survivors(new[] { "Espadachim ×3" }), Is.EqualTo("Voltaram à reserva: Espadachim ×3"));
+            Assert.That(UiText.Losses(new[] { "Arqueiro ×1", "Lanceiro ×2" }), Is.EqualTo("Perdas: Arqueiro ×1, Lanceiro ×2"));
+        }
+
+        [Test]
+        public void SurvivorsAndLosses_NoCounts_SayNone()
+        {
+            Assert.That(UiText.Survivors(Array.Empty<string>()), Is.EqualTo(UiText.NoSurvivors));
+            Assert.That(UiText.Losses(Array.Empty<string>()), Is.EqualTo(UiText.NoLosses));
+        }
+
+        [Test]
         public void BattleUnitLabel_NullName_ThrowsArgumentNull()
         {
             Assert.Throws<ArgumentNullException>(() => UiText.BattleUnitLabel(null));

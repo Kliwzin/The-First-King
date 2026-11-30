@@ -26,6 +26,9 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _selection = new MapSelection();
             _navigation = new MainNavigation();
             _view = new FakeRegionMapView();
+
+            // NUnit reuses this object for every test of the class: anything a test changes must start over here.
+            _presenter = null;
         }
 
         [TearDown]

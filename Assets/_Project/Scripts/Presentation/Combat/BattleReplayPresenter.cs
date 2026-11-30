@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Domain.Combat;
-using TheFirstKing.Presentation.Common;
 
 namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
-    /// Turns the events of each tick into animations on the board (move, hit, death) and shows
-    /// the victory or defeat text at the end. It only reacts to the events: the battle itself is decided
-    /// by the simulation (doc 02 §4, "simulação separada da renderização").
+    /// Turns the events of each tick into animations on the board (move, hit, death). It only reacts to the
+    /// events: the battle itself is decided by the simulation (doc 02 §4, "simulação separada da renderização").
+    /// The end of the battle is shown by <see cref="BattleResultPresenter"/>.
     /// </summary>
     /// <remarks>
     /// Unit i of the battle is marker i of the board: both follow the order of <see cref="BattleDeployment.Confirm"/>.
@@ -17,11 +16,10 @@ namespace TheFirstKing.Presentation.Combat
     {
         private readonly BattlePlayback _playback;
         private readonly IBattleReplayView _board;
-        private readonly IBattleResultView _result;
         private readonly Dictionary<BattleUnit, int> _markerIndexes = new Dictionary<BattleUnit, int>();
 
         /// <param name="units">Every unit of the battle, in the order their markers are shown.</param>
-        public BattleReplayPresenter(IReadOnlyList<BattleUnit> units, BattlePlayback playback, IBattleReplayView board, IBattleResultView result)
+        public BattleReplayPresenter(IReadOnlyList<BattleUnit> units, BattlePlayback playback, IBattleReplayView board)
         {
             if (units == null)
             {
@@ -30,7 +28,6 @@ namespace TheFirstKing.Presentation.Combat
 
             _playback = playback ?? throw new ArgumentNullException(nameof(playback));
             _board = board ?? throw new ArgumentNullException(nameof(board));
-            _result = result ?? throw new ArgumentNullException(nameof(result));
 
             for (int i = 0; i < units.Count; i++)
             {
@@ -38,13 +35,11 @@ namespace TheFirstKing.Presentation.Combat
             }
 
             _playback.Ticked += HandleTicked;
-            _playback.Finished += HandleFinished;
         }
 
         public void Dispose()
         {
             _playback.Ticked -= HandleTicked;
-            _playback.Finished -= HandleFinished;
         }
 
         private void HandleTicked(IReadOnlyList<BattleEvent> events)
@@ -66,11 +61,6 @@ namespace TheFirstKing.Presentation.Combat
                         break;
                 }
             }
-        }
-
-        private void HandleFinished(BattleOutcome outcome)
-        {
-            _result.ShowResult(UiText.BattleResult(outcome));
         }
 
         private int IndexOf(BattleUnit unit)

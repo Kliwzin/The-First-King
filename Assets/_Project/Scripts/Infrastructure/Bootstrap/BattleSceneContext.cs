@@ -24,6 +24,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Header("Battle")]
         [SerializeField] private BattleRunner _runner;
 
+        [Tooltip("The result panel (ResultPanel), shown when the battle ends.")]
         [SerializeField] private BattleResultView _resultView;
 
         public IBattleBoardView Board => Require(_boardView, nameof(_boardView));

@@ -1,17 +1,39 @@
+using System;
 using TheFirstKing.Presentation.Combat;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
     /// <summary>
-    /// Hand-written fake: keeps the last result text.
+    /// Hand-written fake: records what the result panel shows and lets the test click "Continuar".
     /// </summary>
     internal sealed class FakeBattleResultView : IBattleResultView
     {
-        public string Text { get; private set; }
+        public event Action ContinueClicked;
 
-        public void ShowResult(string text)
+        public bool IsVisible { get; private set; }
+
+        public string Title { get; private set; }
+
+        public string Details { get; private set; }
+
+        public void SetVisible(bool visible)
         {
-            Text = text;
+            IsVisible = visible;
+        }
+
+        public void SetTitle(string text)
+        {
+            Title = text;
+        }
+
+        public void SetDetails(string text)
+        {
+            Details = text;
+        }
+
+        public void ClickContinue()
+        {
+            ContinueClicked?.Invoke();
         }
     }
 }

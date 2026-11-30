@@ -1,10 +1,19 @@
+using System;
+
 namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
-    /// The simple victory or defeat text shown when the battle ends (the full result screen comes in Combat II).
+    /// The result screen at the end of a battle (GDD §4): victory or defeat, the troops that came back,
+    /// the losses and the reward, with a "Continuar" button that goes back to the map.
     /// </summary>
     public interface IBattleResultView
     {
-        void ShowResult(string text);
+        event Action ContinueClicked;
+
+        void SetVisible(bool visible);
+
+        void SetTitle(string text);
+
+        void SetDetails(string text);
     }
 }

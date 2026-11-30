@@ -7,12 +7,9 @@ using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Calendar;
 using TheFirstKing.Domain.Combat;
-using TheFirstKing.Domain.Combat.Behaviours;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Domain.Village;
-using TheFirstKing.Presentation.Combat;
-using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.HUD;
 using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
@@ -23,15 +20,14 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 {
     /// <summary>
     /// Composition Root. Builds the domain services from the balance config, sets up the
-    /// starting village and army, loads the Main scene next to Bootstrap and connects its
-    /// views to presenters; later loads the Battle scene the same way. This is the only place
-    /// that knows the concrete implementations.
+    /// starting village, army and map, loads the Main scene next to Bootstrap and connects its
+    /// views to presenters. Each battle is opened and closed by a <see cref="BattleFlow"/> made here.
+    /// Together with it, the only place that knows the concrete implementations.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GameInstaller : MonoBehaviour
     {
         private const string MainSceneName = "Main";
-        private const string BattleSceneName = "Battle";
 
         [SerializeField] private BalanceConfigSO _balanceConfig;
 
@@ -40,10 +36,6 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
         [Tooltip("The 11 regions of the map. The order does not matter: each region carries its own position.")]
         [SerializeField] private RegionDefinitionSO[] _regions = Array.Empty<RegionDefinitionSO>();
-
-        [Header("Temporary: test battle until the map arrives (Combat II)")]
-        [Tooltip("The Moorish garrison of the test battle, each soldier on a tile of columns 7 to 9.")]
-        [SerializeField] private GarrisonEntry[] _testGarrison = Array.Empty<GarrisonEntry>();
 
         private readonly List<IDisposable> _disposables = new List<IDisposable>();
 
@@ -61,11 +53,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private ConquestService _conquest;
         private IRegionCatalog _regionCatalog;
         private IUnitCatalog _battleUnitCatalog;
+        private BattleResultService _battleResults;
         private MapSelection _mapSelection;
         private MainNavigation _navigation;
-
-        private MainSceneContext _mainContext;
-        private IActionButtonView _testBattleButton;
 
         private IEnumerator Start()
         {
@@ -80,21 +70,16 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             AddStartingUnits(_balanceConfig);
             CreatePresentationModels(_balanceConfig);
 
-            yield return LoadMainScene();
+            yield return AdditiveScenes.Load(MainSceneName);
 
             Scene mainScene = SceneManager.GetSceneByName(MainSceneName);
             // Objects created at runtime from now on (buildings, units) belong to Main.
             SceneManager.SetActiveScene(mainScene);
-            BindMainScene(FindContext<MainSceneContext>(mainScene));
+            BindMainScene(AdditiveScenes.FindRoot<MainSceneContext>(mainScene));
         }
 
         private void OnDestroy()
         {
-            if (_testBattleButton != null)
-            {
-                _testBattleButton.Clicked -= HandleTestBattleClicked;
-            }
-
             // Reverse order: the last thing connected is the first one disconnected.
             for (int i = _disposables.Count - 1; i >= 0; i--)
             {
@@ -151,6 +136,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // the list throw here, at startup, with the name of the asset.
             var graph = new RegionGraph(_regions);
             _conquest = new ConquestService(graph, config.StartingRegion);
+            _battleResults = new BattleResultService(_reserve, _conquest);
             ValidateGarrisons(config);
         }
 
@@ -218,26 +204,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _navigation = new MainNavigation();
         }
 
-        private static IEnumerator LoadMainScene()
-        {
-            return LoadSceneAdditive(MainSceneName);
-        }
-
-        private static IEnumerator LoadSceneAdditive(string sceneName)
-        {
-            // The scene may already be open if it was loaded by hand in the editor.
-            if (SceneManager.GetSceneByName(sceneName).isLoaded)
-            {
-                yield break;
-            }
-
-            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-        }
-
         private void BindMainScene(MainSceneContext context)
         {
-            _mainContext = context;
-
             _disposables.Add(new ResourceBarPresenter(_wallet, context.ResourceBar));
             _disposables.Add(new DayPanelPresenter(_calendar, context.DayPanel));
 
@@ -248,103 +216,17 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new TrainingPanelPresenter(_villageSelection, _trainingService, _wallet, _trainingQueue, _reserve, _unitCatalog, context.TrainingPanel, context.TrainingOptions));
 
             _disposables.Add(new RegionMapPresenter(_conquest, _regionCatalog, _balanceConfig.StartingRegion, _mapSelection, _navigation, context.RegionMap));
-            _disposables.Add(new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _reserve, _unitCatalog, context.RegionPanel));
+            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
+            _disposables.Add(battleFlow);
+
+            var regionPanelPresenter = new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _reserve, _unitCatalog, context.RegionPanel);
+            _disposables.Add(regionPanelPresenter);
+
+            // The presenter is disposed with this installer, so the subscription never outlives it.
+            regionPanelPresenter.AttackRequested += battleFlow.Open;
 
             // Last: every view of both screens has already been drawn while the whole scene was active.
             _disposables.Add(new MainScreenPresenter(_navigation, _villageSelection, _mapSelection, context.Screens, context.MapButton));
-
-            _testBattleButton = context.TestBattleButton;
-            _testBattleButton.Clicked += HandleTestBattleClicked;
-        }
-
-        private void HandleTestBattleClicked()
-        {
-            // One test battle per Play: going back to the village comes with the result screen (Combat II).
-            _testBattleButton.SetInteractable(false);
-            StartCoroutine(OpenTestBattle());
-        }
-
-        private IEnumerator OpenTestBattle()
-        {
-            // Built before loading: a wrong garrison in the Inspector fails before the screen changes.
-            BattleDeployment deployment = CreateTestDeployment();
-
-            yield return LoadSceneAdditive(BattleSceneName);
-
-            Scene battleScene = SceneManager.GetSceneByName(BattleSceneName);
-            // Objects created at runtime from now on (troop markers) belong to Battle.
-            SceneManager.SetActiveScene(battleScene);
-            _mainContext.SetSceneVisible(false);
-            BindBattleScene(FindContext<BattleSceneContext>(battleScene), deployment);
-        }
-
-        private BattleDeployment CreateTestDeployment()
-        {
-            if (_testGarrison.Length == 0)
-            {
-                throw new InvalidOperationException($"{nameof(GameInstaller)}: add at least one soldier to Test Garrison in the Inspector.");
-            }
-
-            var garrison = new UnitPlacement[_testGarrison.Length];
-            for (int i = 0; i < _testGarrison.Length; i++)
-            {
-                if (_testGarrison[i].Unit == null)
-                {
-                    throw new InvalidOperationException($"{nameof(GameInstaller)}: Test Garrison element {i} has no unit.");
-                }
-
-                garrison[i] = _testGarrison[i].ToDomain();
-            }
-
-            // An invalid garrison position (outside columns 7 to 9, or two on a tile) throws here.
-            return new BattleDeployment(_balanceConfig, _reserve, garrison);
-        }
-
-        private void BindBattleScene(BattleSceneContext context, BattleDeployment deployment)
-        {
-            // The battle names every troop that can stand on the grid: the player's and the garrison's.
-            IEnumerable<UnitDefinitionSO> battleUnits = _balanceConfig.UnlockedUnits
-                .Concat(_testGarrison.Select(entry => entry.Unit))
-                .Distinct();
-            var battleCatalog = new UnitCatalog(battleUnits);
-
-            _disposables.Add(new BattleBoardPresenter(deployment, battleCatalog, context.Board));
-
-            // The reserve lists only the player's troops, so it uses the village catalog (unlocked troops).
-            _disposables.Add(new ReserveListPresenter(_reserve, deployment, _unitCatalog, context.ReserveList));
-            _disposables.Add(new DeployDragPresenter(deployment, _reserve, _unitCatalog, context.ReserveDrag, context.BoardPointer));
-
-            // Counters arrive in Combat II as another IDamageCalculator, without touching the rest.
-            var unitFactory = new BattleUnitFactory(new BaseDamageCalculator());
-            var confirmPresenter = new ConfirmDeployPresenter(deployment, unitFactory, context.ConfirmButton);
-            _disposables.Add(confirmPresenter);
-
-            // The presenter belongs to this installer and is disposed with it, so the lambda never outlives it.
-            confirmPresenter.Confirmed += units => StartBattle(context, units);
-        }
-
-        private void StartBattle(BattleSceneContext context, IReadOnlyList<BattleUnit> units)
-        {
-            var simulation = new BattleSimulation(_balanceConfig, units);
-            var playback = new BattlePlayback(simulation, _balanceConfig.BattleTickSeconds);
-
-            // Subscribed before the runner starts, so no tick is ever missed.
-            _disposables.Add(new BattleReplayPresenter(units, playback, context.Replay, context.Result));
-            context.Runner.Play(playback);
-        }
-
-        private static T FindContext<T>(Scene scene) where T : MonoBehaviour
-        {
-            // Looks only at the root objects of the scene just loaded: no global search.
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                if (root.TryGetComponent(out T context))
-                {
-                    return context;
-                }
-            }
-
-            throw new InvalidOperationException($"Scene '{scene.name}' has no root GameObject with a {typeof(T).Name}.");
         }
     }
 }

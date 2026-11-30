@@ -39,9 +39,6 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [SerializeField] private TrainingPanelView _trainingPanelView;
         [SerializeField] private OptionListView _trainingOptionsView;
 
-        [Header("Temporary: opens the test battle until the map arrives (Combat II)")]
-        [SerializeField] private ActionButtonView _testBattleButton;
-
         private readonly List<GameObject> _hiddenRoots = new List<GameObject>();
 
         public IResourceBarView ResourceBar => Require(_resourceBarView, nameof(_resourceBarView));
@@ -69,8 +66,6 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         public ITrainingPanelView TrainingPanel => Require(_trainingPanelView, nameof(_trainingPanelView));
 
         public IOptionListView TrainingOptions => Require(_trainingOptionsView, nameof(_trainingOptionsView));
-
-        public IActionButtonView TestBattleButton => Require(_testBattleButton, nameof(_testBattleButton));
 
         /// <summary>
         /// Hides the whole scene (camera, HUD, village board) while another scene is on screen, keeping this

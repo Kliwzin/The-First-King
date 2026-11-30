@@ -49,6 +49,11 @@ namespace TheFirstKing.Presentation.Combat
         /// </summary>
         public event Action<BattleOutcome> Finished;
 
+        /// <summary>
+        /// The battle being played, so its result can be applied when it ends.
+        /// </summary>
+        public BattleSimulation Simulation => _simulation;
+
         public bool IsFinished => _simulation.IsOver;
 
         /// <summary>
