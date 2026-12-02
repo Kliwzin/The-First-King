@@ -13,16 +13,41 @@ MonoBehaviour:
   m_Name: "\xC9vora"
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: "\xC9vora"
-  _rewardText: +15 Pedra/dia
   _mapPosition: {x: 90, y: -50}
   _neighbours:
   - {fileID: 11400000, guid: 4476c9683fbff6b47b2d4be915f98869, type: 2}
   - {fileID: 11400000, guid: 7b8302ee98dbfbc46a6f66b3807acfa3, type: 2}
   - {fileID: 11400000, guid: a793999cb541c1744b5a8a5424a64ece, type: 2}
   _garrison:
-  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
     _position: {x: 7, y: 2}
-  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
     _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 1}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 4}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 0}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 5}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 2}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 3}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 1}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 4}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 3}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 1}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 4}
+  _dailyIncome:
+  - _type: 1
+    _amount: 15
+  _unlockedUnits: []

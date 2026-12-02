@@ -11,7 +11,11 @@ namespace TheFirstKing.Presentation.Common
         /// <summary>Raised when the player clicks an option. The argument is its index.</summary>
         event Action<int> OptionClicked;
 
-        /// <summary>Creates the buttons. Called once, before <see cref="SetOption"/>.</summary>
+        /// <summary>
+        /// Sets how many buttons the list has, before <see cref="SetOption"/>. It can be called again when the list
+        /// changes (a troop unlocked for the barracks): the buttons already there are kept, missing ones are added
+        /// at the end and extra ones are removed from the end.
+        /// </summary>
         void SetOptionCount(int count);
 
         void SetOption(int index, string label, bool interactable);

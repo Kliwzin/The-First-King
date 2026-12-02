@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using TheFirstKing.Data.Common;
 using TheFirstKing.Domain.Combat;
+using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Map;
 using UnityEngine;
 
@@ -8,7 +10,8 @@ namespace TheFirstKing.Data.Definitions
 {
     /// <summary>
     /// One of the 11 regions of the map (GDD §5). The asset itself is the region.
-    /// The name, the reward text and the position on the map are for the screen and stay outside <see cref="IRegionDefinition"/>.
+    /// The name and the position on the map are for the screen and stay outside <see cref="IRegionDefinition"/>.
+    /// The rewards are two lists (daily income and unlocked troops), turned into <see cref="IRegionReward"/> for the domain (T75).
     /// </summary>
     [CreateAssetMenu(fileName = "RegionDefinition", menuName = "The First King/Region Definition")]
     public sealed class RegionDefinitionSO : ScriptableObject, IRegionDefinition
@@ -16,10 +19,6 @@ namespace TheFirstKing.Data.Definitions
         [Header("Display")]
         [Tooltip("Name shown to the player.")]
         [SerializeField] private string _displayName;
-
-        [Tooltip("What the region gives, as shown to the player (e.g. \"+10 Madeira/dia\"). Empty = nothing. " +
-                 "The rewards themselves are applied from Day 5 (02/12).")]
-        [SerializeField] private string _rewardText;
 
         [Tooltip("Centre of the region's placeholder on the map, in pixels of the 640×360 reference screen, " +
                  "from the centre of the map area. X grows to the right, Y grows up.")]
@@ -33,9 +32,15 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("The Moors that defend the region, each on a tile of columns 7 to 9. Empty only for the starting region.")]
         [SerializeField] private GarrisonEntry[] _garrison = Array.Empty<GarrisonEntry>();
 
-        public string DisplayName => _displayName;
+        [Header("Rewards")]
+        [Tooltip("Resources added to every day once the region is conquered (GDD §5: Bragança +10 Wood). " +
+                 "Each amount must be at least 1. Empty = none.")]
+        [SerializeField] private ResourceAmountEntry[] _dailyIncome = Array.Empty<ResourceAmountEntry>();
 
-        public string RewardText => _rewardText;
+        [Tooltip("Troops the barracks can train once the region is conquered (GDD §5: Coimbra → Cavaleiro). Empty = none.")]
+        [SerializeField] private UnitDefinitionSO[] _unlockedUnits = Array.Empty<UnitDefinitionSO>();
+
+        public string DisplayName => _displayName;
 
         public Vector2 MapPosition => _mapPosition;
 
@@ -98,8 +103,72 @@ namespace TheFirstKing.Data.Definitions
             }
         }
 
+        /// <summary>
+        /// The daily income of the rewards, checked (at least 1 of each resource).
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Thrown when an amount is 0, with the name of the asset.</exception>
+        public IReadOnlyList<ResourceAmount> DailyIncome
+        {
+            get
+            {
+                ResourceAmount[] incomes = ResourceAmountEntry.ToDomain(_dailyIncome);
+                for (int i = 0; i < incomes.Length; i++)
+                {
+                    if (incomes[i].Amount < 1)
+                    {
+                        throw new InvalidOperationException($"{name}: Daily Income element {i} gives 0 {incomes[i].Type}.");
+                    }
+                }
+
+                return incomes;
+            }
+        }
+
+        /// <summary>
+        /// The troops unlocked by the rewards, checked (no empty slot).
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Thrown when a slot is empty, with the name of the asset.</exception>
+        public IReadOnlyList<UnitDefinitionSO> UnlockedUnits
+        {
+            get
+            {
+                if (_unlockedUnits == null)
+                {
+                    return Array.Empty<UnitDefinitionSO>();
+                }
+
+                for (int i = 0; i < _unlockedUnits.Length; i++)
+                {
+                    // Unity's own null check: an empty Inspector slot is not a plain C# null.
+                    if (_unlockedUnits[i] == null)
+                    {
+                        throw new InvalidOperationException($"{name}: Unlocked Units element {i} is empty.");
+                    }
+                }
+
+                return _unlockedUnits;
+            }
+        }
+
         /// <inheritdoc />
-        /// <remarks>Empty until the concrete rewards arrive (Day 5, 02/12); <see cref="RewardText"/> already shows them.</remarks>
-        public IReadOnlyList<IRegionReward> Rewards => Array.Empty<IRegionReward>();
+        /// <remarks>The daily incomes first, then the unlocked troops, each in the order of its list.</remarks>
+        public IReadOnlyList<IRegionReward> Rewards
+        {
+            get
+            {
+                var rewards = new List<IRegionReward>();
+                foreach (ResourceAmount income in DailyIncome)
+                {
+                    rewards.Add(new DailyIncomeReward(income));
+                }
+
+                foreach (UnitDefinitionSO unit in UnlockedUnits)
+                {
+                    rewards.Add(new UnitUnlockReward(unit));
+                }
+
+                return rewards;
+            }
+        }
     }
 }

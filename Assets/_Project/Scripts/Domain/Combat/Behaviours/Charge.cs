@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheFirstKing.Domain.Common;
 
 namespace TheFirstKing.Domain.Combat.Behaviours
 {
@@ -45,7 +46,7 @@ namespace TheFirstKing.Domain.Combat.Behaviours
             int damage = _damageCalculator.Calculate(attacker, target);
             if (!attacker.HasAttacked)
             {
-                damage = DamageScaling.Apply(damage, attacker.ChargeDamagePercent);
+                damage = PercentScaling.Apply(damage, attacker.ChargeDamagePercent);
             }
 
             return new BattleEvent[] { SingleTargetHit.Deal(attacker, target, damage, _style) };

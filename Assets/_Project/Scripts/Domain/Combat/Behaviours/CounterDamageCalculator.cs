@@ -1,4 +1,5 @@
 using System;
+using TheFirstKing.Domain.Common;
 using TheFirstKing.Domain.Units;
 
 namespace TheFirstKing.Domain.Combat.Behaviours
@@ -32,7 +33,7 @@ namespace TheFirstKing.Domain.Combat.Behaviours
                 // At most one modifier per class (checked when the unit is created).
                 if (modifier.TargetClass == target.Class)
                 {
-                    return DamageScaling.Apply(attacker.Damage, modifier.Percent);
+                    return PercentScaling.Apply(attacker.Damage, modifier.Percent);
                 }
             }
 

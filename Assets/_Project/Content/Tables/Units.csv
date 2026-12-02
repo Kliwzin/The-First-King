@@ -1,0 +1,19 @@
+﻿# The First King — tropas (doc 03). Uma linha por tropa. As colunas têm os nomes dos campos do Inspector.
+# Asset = nome do arquivo (sem .asset) em Content/Units/<Folder>. Folder vazio = a própria pasta Units. Não mude o Asset de uma tropa que já existe (a ferramenta criaria outra).
+# Class: LightInfantry, HeavyInfantry, Ranged, Cavalry ou Siege. IsStationary: 0 = anda, 1 = parado.
+# Wood, Stone, Food, Gold = custo de treino (vazio = 0). Vs... = counter em % contra a classe (150 = ×1,5 — vazio = nenhum).
+Asset;Folder;DisplayName;Class;MaxHealth;Damage;AttackRange;MinAttackRange;AreaRadius;IsStationary;MoveTicks;AttackTicks;ChargeDamagePercent;Wood;Stone;Food;Gold;VsLightInfantry;VsHeavyInfantry;VsRanged;VsCavalry;VsSiege
+Espadachim;;Espadachim;HeavyInfantry;120;12;1;1;0;0;2;2;100;;;20;10;125;;;;
+Lanceiro;;Lanceiro;LightInfantry;100;10;1;1;0;0;2;2;100;;;15;8;;;;200;
+Arqueiro;;Arqueiro;Ranged;60;8;4;1;0;0;2;2;100;;;15;12;150;;;;
+Machadeiro;;Machadeiro;LightInfantry;90;18;1;1;0;0;2;2;100;;;20;15;;150;;;
+Cavaleiro;;Cavaleiro;Cavalry;150;16;1;1;0;0;1;2;200;;;40;40;;;150;;
+Besteiro;;Besteiro;Ranged;70;16;3;1;0;0;2;3;100;;;15;25;;150;;150;
+Templario;;Templário;HeavyInfantry;260;24;1;1;0;0;2;2;100;;;60;100;;;;;
+Manganela;;Manganela;Siege;50;25;6;2;1;1;1;5;100;20;;30;50;;;;;
+InfanteMouro;Mouros;Infante;LightInfantry;80;9;1;1;0;0;2;2;100;;;;;;;;;
+LanceiroMouro;Mouros;Lanceiro;LightInfantry;90;9;1;1;0;0;2;2;100;;;;;;;;200;
+GuerreiroMacaMouro;Mouros;Guerreiro de Maça;LightInfantry;100;14;1;1;0;0;2;2;100;;;;;;150;;;
+ArqueiroMouro;Mouros;Arqueiro;Ranged;50;8;4;1;0;0;2;2;100;;;;;150;;;;
+ArremessadorMouro;Mouros;Arremessador;Ranged;60;14;2;1;0;0;2;3;100;;;;;;;;150;
+CavaleiroMouro;Mouros;Cavaleiro;Cavalry;110;13;1;1;0;0;1;2;100;;;;;;;150;;

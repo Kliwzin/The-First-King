@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: "Alc\xE1cer do Sal"
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: "Alc\xE1cer do Sal"
-  _rewardText: +10 Ouro/dia
   _mapPosition: {x: -30, y: -84}
   _neighbours:
   - {fileID: 11400000, guid: ef0bb89f077c44748a7888c929a94677, type: 2}
@@ -24,5 +23,37 @@ MonoBehaviour:
     _position: {x: 7, y: 2}
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 1}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 4}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 0}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _position: {x: 7, y: 5}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 2}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 3}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 1}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 4}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 3}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 1}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _position: {x: 9, y: 4}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _position: {x: 9, y: 0}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _position: {x: 9, y: 5}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _position: {x: 8, y: 0}
+  _dailyIncome:
+  - _type: 3
+    _amount: 10
+  _unlockedUnits: []

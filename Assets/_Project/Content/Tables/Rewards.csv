@@ -1,0 +1,14 @@
+﻿# The First King — recompensas por região (GDD §5). Uma linha por região (o nome do asset em Content/Regions).
+# Wood, Stone, Food, Gold = renda por dia depois da conquista (vazio ou 0 = nenhuma).
+# UnlockedUnits = tropas liberadas no Quartel (coluna Asset de Units.csv — várias separadas por + — vazio = nenhuma).
+Region;Wood;Stone;Food;Gold;UnlockedUnits
+Bragança;10;;;;
+Porto;;;;5;
+Viseu;;;;;Machadeiro
+Coimbra;;;;;Cavaleiro
+Leiria;;;;;Besteiro
+Santarém;;;;;Templario
+Évora;;15;;;
+Lisboa;;;;;Manganela
+Alcácer do Sal;;;;10;
+Beja;;;;;

@@ -49,3 +49,6 @@ MonoBehaviour:
   _attackerDeployColumns: 3
   _defenderDeployColumns: 3
   _battleTickSeconds: 0.5
+  _enemyGrowthIntervalDays: 10
+  _enemyGrowthPercent: 10
+  _enemyGrowthMaxCount: 5

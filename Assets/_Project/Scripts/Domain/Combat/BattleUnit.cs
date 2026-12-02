@@ -8,7 +8,7 @@ namespace TheFirstKing.Domain.Combat
     /// <summary>
     /// One troop on the battle grid: its side, tile, current health, cooldowns and behaviours.
     /// The stats are copied from the definition when the battle starts, so a battle is never
-    /// affected by edits to the definition while it runs.
+    /// affected by edits to the definition while it runs, and the enemy growth scales only the copy (T50).
     /// </summary>
     /// <remarks>
     /// The tile and the cooldowns are changed only by <see cref="BattleGrid"/> and <see cref="BattleSimulation"/>
@@ -20,7 +20,7 @@ namespace TheFirstKing.Domain.Combat
         private int _moveCooldown;
 
         /// <summary>
-        /// Creates a unit with full health, ready to move and to attack on the first tick.
+        /// Creates a unit with full health and the stats of its definition, ready to move and to attack on the first tick.
         /// </summary>
         /// <param name="definition">The kind of troop. Its stats must be valid (see <see cref="IUnitDefinition"/>).</param>
         /// <param name="side">The army it fights for.</param>
@@ -29,9 +29,32 @@ namespace TheFirstKing.Domain.Combat
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> or <paramref name="behaviours"/> is null.</exception>
         /// <exception cref="ArgumentException">Thrown when a stat of the definition is out of range.</exception>
         public BattleUnit(IUnitDefinition definition, BattleSide side, GridPosition position, UnitBehaviours behaviours)
+            : this(definition, side, position, behaviours, DamageModifier.NeutralPercent)
+        {
+        }
+
+        /// <summary>
+        /// Creates a unit whose health and damage are scaled by a strength percentage (enemy growth, GDD §8),
+        /// with full health, ready to move and to attack on the first tick. Only this copy changes: the definition never does.
+        /// </summary>
+        /// <param name="definition">The kind of troop. Its stats must be valid (see <see cref="IUnitDefinition"/>).</param>
+        /// <param name="side">The army it fights for.</param>
+        /// <param name="position">The tile where it is deployed.</param>
+        /// <param name="behaviours">How it chooses a target, walks and attacks.</param>
+        /// <param name="strengthPercent">Health and damage in percent of the definition's (100 = as defined, 110 = +10%),
+        /// rounded to the nearest whole number. At least 100: a garrison only grows stronger.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> or <paramref name="behaviours"/> is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="strengthPercent"/> is less than 100.</exception>
+        /// <exception cref="ArgumentException">Thrown when a stat of the definition is out of range.</exception>
+        public BattleUnit(IUnitDefinition definition, BattleSide side, GridPosition position, UnitBehaviours behaviours, int strengthPercent)
         {
             Definition = definition ?? throw new ArgumentNullException(nameof(definition));
             Behaviours = behaviours ?? throw new ArgumentNullException(nameof(behaviours));
+            if (strengthPercent < DamageModifier.NeutralPercent)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(strengthPercent), strengthPercent, $"The strength cannot be below {DamageModifier.NeutralPercent}%.");
+            }
 
             EnsureAtLeast(definition, definition.MaxHealth, 1, nameof(IUnitDefinition.MaxHealth));
             EnsureAtLeast(definition, definition.Damage, 0, nameof(IUnitDefinition.Damage));
@@ -52,9 +75,10 @@ namespace TheFirstKing.Domain.Combat
             Side = side;
             Position = position;
             Class = definition.Class;
-            MaxHealth = definition.MaxHealth;
-            Health = definition.MaxHealth;
-            Damage = definition.Damage;
+            StrengthPercent = strengthPercent;
+            MaxHealth = PercentScaling.Apply(definition.MaxHealth, strengthPercent);
+            Health = MaxHealth;
+            Damage = PercentScaling.Apply(definition.Damage, strengthPercent);
             AttackRange = definition.AttackRange;
             MoveTicks = definition.MoveTicks;
             AttackTicks = definition.AttackTicks;
@@ -91,7 +115,12 @@ namespace TheFirstKing.Domain.Combat
         public UnitClass Class { get; }
 
         /// <summary>
-        /// Health at the start of the battle.
+        /// Health and damage in percent of the definition's (100 = as defined; more for a garrison that grew stronger).
+        /// </summary>
+        public int StrengthPercent { get; }
+
+        /// <summary>
+        /// Health at the start of the battle: the definition's, scaled by <see cref="StrengthPercent"/>.
         /// </summary>
         public int MaxHealth { get; }
 
@@ -101,7 +130,7 @@ namespace TheFirstKing.Domain.Combat
         public int Health { get; private set; }
 
         /// <summary>
-        /// Damage of one attack, before any modifier.
+        /// Damage of one attack, before counters and charge: the definition's, scaled by <see cref="StrengthPercent"/>.
         /// </summary>
         public int Damage { get; }
 

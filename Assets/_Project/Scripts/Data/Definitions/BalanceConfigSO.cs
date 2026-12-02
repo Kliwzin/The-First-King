@@ -16,7 +16,7 @@ namespace TheFirstKing.Data.Definitions
     /// so every consumer depends only on the numbers it actually uses.
     /// </summary>
     [CreateAssetMenu(fileName = "BalanceConfig", menuName = "The First King/Balance Config")]
-    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings, IVillageSettings, IBuildingCostSettings, IBattleSettings
+    public sealed class BalanceConfigSO : ScriptableObject, ICampaignSettings, IVillageSettings, IBuildingCostSettings, IBattleSettings, IEnemyGrowthSettings
     {
         [Header("Campaign")]
         [Tooltip("Number of playable days.")]
@@ -32,7 +32,7 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Troops in the reserve at the start.")]
         [SerializeField] private UnitCountEntry[] _startingUnits = Array.Empty<UnitCountEntry>();
 
-        [Tooltip("Troops the barracks can train from the start. Conquered regions unlock the others (Day 5).")]
+        [Tooltip("Troops the barracks can train from the start. Conquered regions unlock the others.")]
         [SerializeField] private UnitDefinitionSO[] _unlockedUnits = Array.Empty<UnitDefinitionSO>();
 
         [Tooltip("The region the player owns on day 1, where the village is (Guimarães).")]
@@ -70,6 +70,18 @@ namespace TheFirstKing.Data.Definitions
 
         [Tooltip("Real seconds per battle tick at normal speed. The 2x speed halves it.")]
         [SerializeField, Min(0.01f)] private float _battleTickSeconds;
+
+        // The initial values below are what an existing asset gets when it is opened: no growth at all
+        // (0% and 0 times), so nothing changes until the doc 03 numbers are typed in the Inspector.
+        [Header("Enemy growth")]
+        [Tooltip("Days between two growths, counted from day 1 (10 = on entering days 11, 21, 31...).")]
+        [SerializeField, Min(1)] private int _enemyGrowthIntervalDays = 1;
+
+        [Tooltip("Health and damage the garrisons gain at each growth, in percent of their base (10 = +10%). Cumulative over the base.")]
+        [SerializeField, Min(0)] private int _enemyGrowthPercent;
+
+        [Tooltip("How many times the garrisons can grow (5 with 10% = at most +50%). 0 = never.")]
+        [SerializeField, Min(0)] private int _enemyGrowthMaxCount;
 
         /// <inheritdoc />
         public int TotalDays => _totalDays;
@@ -135,5 +147,14 @@ namespace TheFirstKing.Data.Definitions
         /// The domain counts ticks and never needs seconds, so this stays outside <see cref="IBattleSettings"/>.
         /// </summary>
         public float BattleTickSeconds => _battleTickSeconds;
+
+        /// <inheritdoc />
+        public int EnemyGrowthIntervalDays => _enemyGrowthIntervalDays;
+
+        /// <inheritdoc />
+        public int EnemyGrowthPercent => _enemyGrowthPercent;
+
+        /// <inheritdoc />
+        public int EnemyGrowthMaxCount => _enemyGrowthMaxCount;
     }
 }

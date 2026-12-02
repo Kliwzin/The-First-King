@@ -8,8 +8,10 @@ using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Calendar;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Economy;
+using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Domain.Village;
+using TheFirstKing.Presentation.Game;
 using TheFirstKing.Presentation.HUD;
 using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
@@ -20,8 +22,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 {
     /// <summary>
     /// Composition Root. Builds the domain services from the balance config, sets up the
-    /// starting village, army and map, loads the Main scene next to Bootstrap and connects its
-    /// views to presenters. Each battle is opened and closed by a <see cref="BattleFlow"/> made here.
+    /// starting village, army and map, the rules of the campaign (rewards, enemy growth, end of the game),
+    /// loads the Main scene next to Bootstrap and connects its views to presenters.
+    /// Each battle is opened and closed by a <see cref="BattleFlow"/> made here.
     /// Together with it, the only place that knows the concrete implementations.
     /// </summary>
     [DisallowMultipleComponent]
@@ -47,6 +50,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private TrainingQueue _trainingQueue;
         private Reserve _reserve;
         private TrainingService _trainingService;
+        private UnitUnlocks _unitUnlocks;
         private VillageSelection _villageSelection;
         private IBuildingCatalog _buildingCatalog;
         private IUnitCatalog _unitCatalog;
@@ -54,6 +58,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private IRegionCatalog _regionCatalog;
         private IUnitCatalog _battleUnitCatalog;
         private BattleResultService _battleResults;
+        private EnemyGrowthPhase _enemyGrowth;
+        private GameSession _session;
         private MapSelection _mapSelection;
         private MainNavigation _navigation;
 
@@ -66,6 +72,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
             CreateServices(_balanceConfig);
             CreateMap(_balanceConfig);
+            CreateCampaignRules(_balanceConfig);
             PlaceStartingBuildings(_balanceConfig);
             AddStartingUnits(_balanceConfig);
             CreatePresentationModels(_balanceConfig);
@@ -106,14 +113,16 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _reserve = new Reserve();
             _trainingService = new TrainingService(_wallet, _trainingQueue);
 
-            // The calendar sorts the phases by DayPhase, so the order of this list does not matter.
-            var dayPhases = new IDayTickable[]
+            for (int i = 0; i < config.UnlockedUnits.Count; i++)
             {
-                new ConstructionPhase(_buildingRegistry),
-                new ProductionPhase(_buildingRegistry, _wallet),
-                new TrainingPhase(_buildingRegistry, _trainingQueue, _reserve)
-            };
-            _calendar = new GameCalendar(dayPhases, config.TotalDays);
+                // Unity's own null check: an empty Inspector slot is not a plain C# null.
+                if (config.UnlockedUnits[i] == null)
+                {
+                    throw new InvalidOperationException($"{config.name}: Unlocked Units element {i} is empty.");
+                }
+            }
+
+            _unitUnlocks = new UnitUnlocks(config.UnlockedUnits);
         }
 
         private void CreateMap(BalanceConfigSO config)
@@ -138,6 +147,34 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _conquest = new ConquestService(graph, config.StartingRegion);
             _battleResults = new BattleResultService(_reserve, _conquest);
             ValidateGarrisons(config);
+            ValidateRewards();
+        }
+
+        private void CreateCampaignRules(BalanceConfigSO config)
+        {
+            // Rewards (T65): whoever gives them listens to RegionConquered, so the ConquestService never changes.
+            var regionIncome = new RegionIncomePhase(_wallet);
+            _disposables.Add(new ConquestRewards(_conquest, new RegionRewardTarget(regionIncome, _unitUnlocks)));
+
+            // End of the game (T10, T28): victory when the last region falls, defeat after the last day.
+            _session = new GameSession();
+            var endConditions = new EndConditionsPhase(_conquest, _session, config.TotalDays);
+            _disposables.Add(endConditions);
+
+            // Enemy growth (GDD §8): the strength of the day is applied when a battle opens (BattleFlow).
+            _enemyGrowth = new EnemyGrowthPhase(config);
+
+            // The calendar sorts the phases by DayPhase, so the order of this list does not matter.
+            var dayPhases = new IDayTickable[]
+            {
+                new ConstructionPhase(_buildingRegistry),
+                new ProductionPhase(_buildingRegistry, _wallet),
+                regionIncome,
+                new TrainingPhase(_buildingRegistry, _trainingQueue, _reserve),
+                _enemyGrowth,
+                endConditions
+            };
+            _calendar = new GameCalendar(dayPhases, config.TotalDays);
         }
 
         private void ValidateGarrisons(BalanceConfigSO config)
@@ -159,6 +196,16 @@ namespace TheFirstKing.Infrastructure.Bootstrap
                 {
                     throw new InvalidOperationException($"{region.name}: invalid garrison. {exception.Message}", exception);
                 }
+            }
+        }
+
+        private void ValidateRewards()
+        {
+            // Reading the rewards checks them (amount 0, empty troop slot), so a typo fails now, with the name of the
+            // region, and not when the region falls.
+            foreach (RegionDefinitionSO region in _regions)
+            {
+                _ = region.Rewards;
             }
         }
 
@@ -195,10 +242,18 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         {
             _villageSelection = new VillageSelection();
             _buildingCatalog = new BuildingCatalog(_buildings);
-            _unitCatalog = new UnitCatalog(config.UnlockedUnits);
+
+            // Every troop the player can ever have: the starting ones and those the regions unlock.
+            UnitDefinitionSO[] playerUnits = config.UnlockedUnits
+                .Concat(_regions.SelectMany(region => region.UnlockedUnits))
+                .Distinct()
+                .ToArray();
+
+            // The barracks and the reserve list the unlocked troops only; the list grows with the conquests (T75).
+            _unitCatalog = new UnlockedUnitCatalog(_unitUnlocks, new UnitCatalog(playerUnits));
 
             // Every troop that can stand on a battle grid: the player's and those of every garrison.
-            _battleUnitCatalog = new UnitCatalog(config.UnlockedUnits.Concat(_regions.SelectMany(region => region.GarrisonUnits)).Distinct());
+            _battleUnitCatalog = new UnitCatalog(playerUnits.Concat(_regions.SelectMany(region => region.GarrisonUnits)).Distinct());
             _regionCatalog = new RegionCatalog(_regions);
             _mapSelection = new MapSelection();
             _navigation = new MainNavigation();
@@ -208,6 +263,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         {
             _disposables.Add(new ResourceBarPresenter(_wallet, context.ResourceBar));
             _disposables.Add(new DayPanelPresenter(_calendar, context.DayPanel));
+            _disposables.Add(new EnemyGrowthPresenter(_calendar, _enemyGrowth, context.EnemyGrowth));
 
             _disposables.Add(new VillageBoardPresenter(_villageGrid, _buildingRegistry, _buildingCatalog, context.VillageBoard));
             _disposables.Add(new VillagePointerPresenter(_constructionService, _buildingRegistry, _villageSelection, context.VillagePointer, context.PlacementGhost));
@@ -216,7 +272,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new TrainingPanelPresenter(_villageSelection, _trainingService, _wallet, _trainingQueue, _reserve, _unitCatalog, context.TrainingPanel, context.TrainingOptions));
 
             _disposables.Add(new RegionMapPresenter(_conquest, _regionCatalog, _balanceConfig.StartingRegion, _mapSelection, _navigation, context.RegionMap));
-            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
+            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _enemyGrowth, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
             _disposables.Add(battleFlow);
 
             var regionPanelPresenter = new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _reserve, _unitCatalog, context.RegionPanel);
@@ -225,8 +281,21 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // The presenter is disposed with this installer, so the subscription never outlives it.
             regionPanelPresenter.AttackRequested += battleFlow.Open;
 
+            var gameOverPresenter = new GameOverPresenter(_session, _conquest, _calendar, context.GameOver);
+            _disposables.Add(gameOverPresenter);
+
+            // Disposed with this installer, so the subscription never outlives it.
+            gameOverPresenter.PlayAgainRequested += StartNewCampaign;
+
             // Last: every view of both screens has already been drawn while the whole scene was active.
             _disposables.Add(new MainScreenPresenter(_navigation, _villageSelection, _mapSelection, context.Screens, context.MapButton));
+        }
+
+        private void StartNewCampaign()
+        {
+            // Loading the Bootstrap scene alone unloads Main (and Battle, if open) and destroys this installer, which
+            // disposes everything; the new installer builds a new campaign from the assets. No state is static (doc 02 §7).
+            SceneManager.LoadScene(gameObject.scene.buildIndex);
         }
     }
 }

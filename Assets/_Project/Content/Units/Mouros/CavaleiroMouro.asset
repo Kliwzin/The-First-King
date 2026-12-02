@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53cd0d030da47c440a6558d630267a60, type: 3}
+  m_Name: CavaleiroMouro
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.UnitDefinitionSO
+  _displayName: Cavaleiro
+  _trainingCost: []
+  _class: 3
+  _maxHealth: 110
+  _damage: 13
+  _attackRange: 1
+  _moveTicks: 1
+  _attackTicks: 2
+  _minAttackRange: 1
+  _areaRadius: 0
+  _isStationary: 0
+  _chargeDamagePercent: 100
+  _damageModifiers:
+  - _targetClass: 2
+    _percent: 150

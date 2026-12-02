@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Economy;
+using TheFirstKing.Domain.Game;
 
 namespace TheFirstKing.Presentation.Common
 {
@@ -41,6 +42,21 @@ namespace TheFirstKing.Presentation.Common
         private const string RegionHeldFormat = "{0} resistiu ao ataque.";
         private const string SurvivorsFormat = "Voltaram à reserva: {0}";
         private const string LossesFormat = "Perdas: {0}";
+        private const string DailyIncomeRewardFormat = "+{0} {1}/dia";
+        private const string UnitUnlockRewardFormat = "Libera {0}";
+        private const string EnemyBonusFormat = "Mouros +{0}%";
+        private const string EnemyGrowthInDaysFormat = "{0} · mais fortes em {1} dias";
+        private const string EnemyGrowthTomorrowFormat = "{0} · mais fortes amanhã";
+        private const string EnemyGrowthFinalFormat = "{0} (força máxima)";
+        private const string GameVictoryTitle = "Portugal é seu!";
+        private const string GameDefeatTitle = "Derrota";
+        private const string GameVictoryDetailsFormat =
+            "Você conquistou as {0} regiões em {1} dias.\nAfonso Henriques é o primeiro rei de Portugal.";
+        private const string GameDefeatDetailsFormat =
+            "Os {2} dias acabaram com {0} de {1} regiões conquistadas.\nOs Mouros resistiram desta vez.";
+
+        // Percentages are whole numbers (100 = the base strength of the Moors).
+        private const int BaseStrengthPercent = 100;
 
         // A battle tile is 32 px wide: only the first letters of a troop's name fit on its placeholder.
         private const int BattleUnitLabelLength = 3;
@@ -70,6 +86,8 @@ namespace TheFirstKing.Presentation.Common
         public static string NoSurvivors => "Voltaram à reserva: ninguém";
 
         public static string NoLosses => "Perdas: nenhuma";
+
+        public static string EnemyName => "Mouros";
 
         public static string Day(int day, int totalDays)
         {
@@ -265,6 +283,83 @@ namespace TheFirstKing.Presentation.Common
         public static string Losses(IReadOnlyList<string> unitCounts)
         {
             return unitCounts.Count == 0 ? NoLosses : string.Format(LossesFormat, string.Join(ListSeparator, unitCounts));
+        }
+
+        /// <summary>"Mouros" at the base strength, "Mouros +10%" after they grow.</summary>
+        private static string EnemyStrength(int strengthPercent)
+        {
+            int bonus = strengthPercent - BaseStrengthPercent;
+            return bonus > 0 ? string.Format(EnemyBonusFormat, bonus) : EnemyName;
+        }
+
+        /// <summary>"+10 Madeira/dia": a region reward that adds a resource to every day (GDD §5).</summary>
+        public static string DailyIncomeReward(ResourceType type, int amount)
+        {
+            return string.Format(DailyIncomeRewardFormat, amount, ResourceName(type));
+        }
+
+        /// <summary>"Libera Machadeiro": a region reward that unlocks a troop in the barracks (GDD §5).</summary>
+        public static string UnitUnlockReward(string unitName)
+        {
+            return string.Format(UnitUnlockRewardFormat, unitName);
+        }
+
+        /// <summary>"+5 Ouro/dia, Libera Cavaleiro": every reward of a region, or empty when it gives nothing.</summary>
+        public static string RewardList(IReadOnlyList<string> rewards)
+        {
+            if (rewards == null)
+            {
+                throw new ArgumentNullException(nameof(rewards));
+            }
+
+            return string.Join(ListSeparator, rewards);
+        }
+
+        /// <summary>
+        /// "Mouros · mais fortes em 10 dias", "Mouros +10% · mais fortes amanhã": the enemy growth countdown of the HUD.
+        /// </summary>
+        public static string EnemyGrowthCountdown(int strengthPercent, int daysLeft)
+        {
+            string strength = EnemyStrength(strengthPercent);
+            return daysLeft == 1
+                ? string.Format(EnemyGrowthTomorrowFormat, strength)
+                : string.Format(EnemyGrowthInDaysFormat, strength, daysLeft);
+        }
+
+        /// <summary>
+        /// "Mouros +50% (força máxima)": the Moors will not grow again in this campaign ("Mouros" when they never grew).
+        /// </summary>
+        public static string EnemyGrowthFinal(int strengthPercent)
+        {
+            return strengthPercent > BaseStrengthPercent
+                ? string.Format(EnemyGrowthFinalFormat, EnemyStrength(strengthPercent))
+                : EnemyName;
+        }
+
+        /// <summary>The title of the end of the game screen (GDD §12).</summary>
+        public static string GameOverTitle(GameOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case GameOutcome.Victory:
+                    return GameVictoryTitle;
+                case GameOutcome.Defeat:
+                    return GameDefeatTitle;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "The campaign has not ended.");
+            }
+        }
+
+        /// <summary>"Você conquistou as 11 regiões em 37 dias." plus the closing line.</summary>
+        public static string GameOverVictoryDetails(int regionCount, int days)
+        {
+            return string.Format(GameVictoryDetailsFormat, regionCount, days);
+        }
+
+        /// <summary>"Os 60 dias acabaram com 7 de 11 regiões conquistadas." plus the closing line.</summary>
+        public static string GameOverDefeatDetails(int ownedRegions, int regionCount, int totalDays)
+        {
+            return string.Format(GameDefeatDetailsFormat, ownedRegions, regionCount, totalDays);
         }
 
         public static string Lines(IReadOnlyList<string> lines)

@@ -13,6 +13,8 @@ namespace TheFirstKing.Domain.Combat.Behaviours
     /// otherwise range 1 → <see cref="MeleeAttack"/> and a longer range → <see cref="RangedAttack"/>;</item>
     /// <item>target: everyone goes after the nearest enemy it can hit (<see cref="NearestTargetSelector"/>).</item>
     /// </list>
+    /// The garrison's units are also created with the strength of the day (enemy growth, GDD §8), which scales
+    /// only their copy of the stats; the player's troops are always created as defined.
     /// </summary>
     /// <remarks>
     /// This is the only place that decides which behaviours a troop gets: a new behaviour is a new class
@@ -37,16 +39,37 @@ namespace TheFirstKing.Domain.Combat.Behaviours
         private readonly IAttackBehaviour _areaAttack;
 
         /// <summary>
-        /// Creates the factory.
+        /// Creates a factory where both sides fight with the stats of their definitions.
         /// </summary>
         /// <param name="damageCalculator">How much each hit deals (the game passes <see cref="CounterDamageCalculator"/>).</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="damageCalculator"/> is null.</exception>
         public BattleUnitFactory(IDamageCalculator damageCalculator)
+            : this(damageCalculator, DamageModifier.NeutralPercent)
+        {
+        }
+
+        /// <summary>
+        /// Creates a factory for one battle, where the garrison has grown stronger.
+        /// </summary>
+        /// <param name="damageCalculator">How much each hit deals (the game passes <see cref="CounterDamageCalculator"/>).</param>
+        /// <param name="defenderStrengthPercent">Health and damage of the defenders in percent of their definitions
+        /// (100 = as defined, 110 = +10%). At least 100.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="damageCalculator"/> is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="defenderStrengthPercent"/> is less than 100.</exception>
+        public BattleUnitFactory(IDamageCalculator damageCalculator, int defenderStrengthPercent)
         {
             if (damageCalculator == null)
             {
                 throw new ArgumentNullException(nameof(damageCalculator));
             }
+
+            if (defenderStrengthPercent < DamageModifier.NeutralPercent)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(defenderStrengthPercent), defenderStrengthPercent, $"The strength cannot be below {DamageModifier.NeutralPercent}%.");
+            }
+
+            DefenderStrengthPercent = defenderStrengthPercent;
 
             _targetSelector = new NearestTargetSelector();
             _groundMovement = new GroundMovement(new BattlePathfinder());
@@ -59,7 +82,12 @@ namespace TheFirstKing.Domain.Combat.Behaviours
         }
 
         /// <summary>
-        /// Creates a unit with full health at its deploy tile.
+        /// Health and damage of the defenders in percent of their definitions (100 = as defined).
+        /// </summary>
+        public int DefenderStrengthPercent { get; }
+
+        /// <summary>
+        /// Creates a unit with full health at its deploy tile. A defender gets <see cref="DefenderStrengthPercent"/>.
         /// </summary>
         /// <param name="definition">The kind of troop.</param>
         /// <param name="side">The army it fights for.</param>
@@ -78,7 +106,8 @@ namespace TheFirstKing.Domain.Combat.Behaviours
 
             IMovementBehaviour movement = definition.IsStationary ? _stationary : _groundMovement;
             var behaviours = new UnitBehaviours(_targetSelector, movement, ChooseAttack(definition));
-            return new BattleUnit(definition, side, position, behaviours);
+            int strengthPercent = side == BattleSide.Defender ? DefenderStrengthPercent : DamageModifier.NeutralPercent;
+            return new BattleUnit(definition, side, position, behaviours, strengthPercent);
         }
 
         private IAttackBehaviour ChooseAttack(IUnitDefinition definition)

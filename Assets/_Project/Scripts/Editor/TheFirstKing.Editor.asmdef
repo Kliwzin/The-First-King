@@ -1,0 +1,19 @@
+{
+    "name": "TheFirstKing.Editor",
+    "rootNamespace": "TheFirstKing.Editor",
+    "references": [
+        "GUID:31ce586f6e63d444c95ce9f3acbd0849",
+        "GUID:7544636a3966e514184faeca2ce509b6"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

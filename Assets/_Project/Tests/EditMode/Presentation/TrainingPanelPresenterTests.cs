@@ -184,6 +184,45 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             Assert.That(_view.IsVisible, Is.False);
         }
 
+        [Test]
+        public void TroopUnlockedWhileClosed_NextBarracksSelection_AddsItsOptionAtTheEnd()
+        {
+            CreatePresenter();
+            var knight = new FakeUnitDefinition(new ResourceCost(new ResourceAmount(ResourceType.Food, 40), new ResourceAmount(ResourceType.Gold, 40)));
+
+            _catalog.Add(knight, "Cavaleiro");
+            _selection.Select(_barracks);
+
+            Assert.That(_options.OptionCount, Is.EqualTo(3));
+            Assert.That(_options.LabelOf(0), Is.EqualTo(UiText.TrainOption("Espadachim", _swordsman.TrainingCost)));
+            Assert.That(_options.LabelOf(2), Is.EqualTo(UiText.TrainOption("Cavaleiro", knight.TrainingCost)));
+        }
+
+        [Test]
+        public void TroopUnlocked_ClickOnItsOption_TrainsIt()
+        {
+            CreatePresenter();
+            var knight = new FakeUnitDefinition(new ResourceCost(new ResourceAmount(ResourceType.Food, 1)));
+            _catalog.Add(knight, "Cavaleiro");
+            _selection.Select(_barracks);
+
+            _options.Click(2);
+
+            Assert.That(_queue.Pending, Is.EqualTo(new[] { knight }));
+        }
+
+        [Test]
+        public void SameTroops_Refresh_DoesNotRecreateTheOptions()
+        {
+            CreatePresenter();
+
+            _selection.Select(_barracks);
+            _selection.Clear();
+            _selection.Select(_barracks);
+
+            Assert.That(_options.SetOptionCountCallCount, Is.EqualTo(1));
+        }
+
         private void CreateVillage(TestVillage village)
         {
             _village = village;

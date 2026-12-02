@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Porto
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Porto
-  _rewardText: +5 Ouro/dia
   _mapPosition: {x: -120, y: 86}
   _neighbours:
   - {fileID: 11400000, guid: 64436adaa99de2f469aee5903f3d83ed, type: 2}
@@ -24,5 +23,19 @@ MonoBehaviour:
     _position: {x: 7, y: 2}
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 1}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 4}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 0}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 5}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 3}
+  _dailyIncome:
+  - _type: 3
+    _amount: 5
+  _unlockedUnits: []

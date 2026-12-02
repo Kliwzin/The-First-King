@@ -5,6 +5,7 @@ using TheFirstKing.Data.Definitions;
 using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Combat.Behaviours;
+using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Map;
@@ -32,6 +33,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private readonly BalanceConfigSO _config;
         private readonly IReserve _reserve;
         private readonly BattleResultService _results;
+        private readonly IReadOnlyEnemyGrowth _enemyGrowth;
         private readonly IUnitCatalog _playerUnits;
         private readonly IUnitCatalog _battleUnits;
         private readonly IRegionCatalog _regions;
@@ -41,6 +43,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private bool _isClosing;
 
         /// <param name="coroutineHost">Runs the scene loading (the Composition Root, which lives as long as the game).</param>
+        /// <param name="enemyGrowth">How strong the garrisons are today; read when each battle opens.</param>
         /// <param name="playerUnits">The player's troops, in the order of the reserve list.</param>
         /// <param name="battleUnits">Every troop that can stand on the grid: the player's and the garrisons'.</param>
         public BattleFlow(
@@ -48,6 +51,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             BalanceConfigSO config,
             IReserve reserve,
             BattleResultService results,
+            IReadOnlyEnemyGrowth enemyGrowth,
             IUnitCatalog playerUnits,
             IUnitCatalog battleUnits,
             IRegionCatalog regions,
@@ -58,6 +62,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
             _reserve = reserve ?? throw new ArgumentNullException(nameof(reserve));
             _results = results ?? throw new ArgumentNullException(nameof(results));
+            _enemyGrowth = enemyGrowth ?? throw new ArgumentNullException(nameof(enemyGrowth));
             _playerUnits = playerUnits ?? throw new ArgumentNullException(nameof(playerUnits));
             _battleUnits = battleUnits ?? throw new ArgumentNullException(nameof(battleUnits));
             _regions = regions ?? throw new ArgumentNullException(nameof(regions));
@@ -116,7 +121,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _battleDisposables.Add(new DeployDragPresenter(deployment, _reserve, _playerUnits, context.ReserveDrag, context.BoardPointer));
 
             // Counters are a damage calculator; area, charge and stationary troops are picked by the factory (T51).
-            var unitFactory = new BattleUnitFactory(new CounterDamageCalculator());
+            // The garrison fights with the strength of the day: the day cannot pass while a battle is open.
+            var unitFactory = new BattleUnitFactory(new CounterDamageCalculator(), _enemyGrowth.StrengthPercent);
             var confirmPresenter = new ConfirmDeployPresenter(deployment, unitFactory, context.ConfirmButton);
             _battleDisposables.Add(confirmPresenter);
 

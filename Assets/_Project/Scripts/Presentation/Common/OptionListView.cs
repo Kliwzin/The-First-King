@@ -39,17 +39,23 @@ namespace TheFirstKing.Presentation.Common
                 throw new ArgumentOutOfRangeException(nameof(count), count, "The number of options cannot be negative.");
             }
 
-            if (_buttons.Count > 0)
-            {
-                throw new InvalidOperationException($"{name}: the options were already created.");
-            }
-
             if (_optionPrefab == null)
             {
                 throw new InvalidOperationException($"{name}: field '{nameof(_optionPrefab)}' is not assigned in the Inspector.");
             }
 
-            for (int i = 0; i < count; i++)
+            // Fewer options: the last buttons go. Their listeners were added here, so they go with them.
+            while (_buttons.Count > count)
+            {
+                int last = _buttons.Count - 1;
+                _buttons[last].onClick.RemoveAllListeners();
+                Destroy(_buttons[last].gameObject);
+                _buttons.RemoveAt(last);
+                _labels.RemoveAt(last);
+            }
+
+            // More options: new buttons at the end; the ones already there keep their index.
+            for (int i = _buttons.Count; i < count; i++)
             {
                 Button button = Instantiate(_optionPrefab, transform);
                 TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);

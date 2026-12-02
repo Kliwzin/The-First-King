@@ -5,7 +5,7 @@ using TheFirstKing.Domain.Map;
 namespace TheFirstKing.Tests.EditMode.Map
 {
     /// <summary>
-    /// Hand-written fake: a region definition whose neighbours and garrison each test sets directly.
+    /// Hand-written fake: a region definition whose neighbours, garrison and rewards each test sets directly.
     /// The name is only used in messages (like the asset name of a real definition).
     /// </summary>
     internal sealed class FakeRegionDefinition : IRegionDefinition
@@ -36,6 +36,12 @@ namespace TheFirstKing.Tests.EditMode.Map
         public FakeRegionDefinition WithGarrison(params UnitPlacement[] garrison)
         {
             _garrison.AddRange(garrison);
+            return this;
+        }
+
+        public FakeRegionDefinition WithRewards(params IRegionReward[] rewards)
+        {
+            _rewards.AddRange(rewards);
             return this;
         }
 

@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheFirstKing.Data.Definitions;
+using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Map;
+using TheFirstKing.Presentation.Common;
 using UnityEngine;
 
 namespace TheFirstKing.Presentation.Map
 {
     /// <summary>
     /// Region catalog made from the region assets listed in the Composition Root.
+    /// The reward text is written from the rewards of the asset, so the screen never contradicts what is granted.
     /// </summary>
     public sealed class RegionCatalog : IRegionCatalog
     {
@@ -39,7 +42,19 @@ namespace TheFirstKing.Presentation.Map
 
         public string GetRewardText(IRegionDefinition region)
         {
-            return Find(region).RewardText ?? string.Empty;
+            RegionDefinitionSO asset = Find(region);
+            var parts = new List<string>();
+            foreach (ResourceAmount income in asset.DailyIncome)
+            {
+                parts.Add(UiText.DailyIncomeReward(income.Type, income.Amount));
+            }
+
+            foreach (UnitDefinitionSO unit in asset.UnlockedUnits)
+            {
+                parts.Add(UiText.UnitUnlockReward(unit.DisplayName));
+            }
+
+            return UiText.RewardList(parts);
         }
 
         public Vector2 GetMapPosition(IRegionDefinition region)

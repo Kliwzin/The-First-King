@@ -18,9 +18,19 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public int SetOptionCallCount { get; private set; }
 
+        public int SetOptionCountCallCount { get; private set; }
+
         public void SetOptionCount(int count)
         {
-            for (int i = 0; i < count; i++)
+            // Like the real list: the options already there are kept; missing ones are added and extra ones removed at the end.
+            SetOptionCountCallCount++;
+            while (_labels.Count > count)
+            {
+                _labels.RemoveAt(_labels.Count - 1);
+                _interactable.RemoveAt(_interactable.Count - 1);
+            }
+
+            while (_labels.Count < count)
             {
                 _labels.Add(null);
                 _interactable.Add(false);

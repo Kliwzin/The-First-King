@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: "Bragan\xE7a"
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: "Bragan\xE7a"
-  _rewardText: +10 Madeira/dia
   _mapPosition: {x: 80, y: 120}
   _neighbours:
   - {fileID: 11400000, guid: 64436adaa99de2f469aee5903f3d83ed, type: 2}
@@ -23,5 +22,15 @@ MonoBehaviour:
     _position: {x: 7, y: 2}
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 3}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 1}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 4}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _position: {x: 9, y: 3}
+  _dailyIncome:
+  - _type: 0
+    _amount: 10
+  _unlockedUnits: []

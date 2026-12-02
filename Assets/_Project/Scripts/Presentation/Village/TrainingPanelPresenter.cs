@@ -13,6 +13,10 @@ namespace TheFirstKing.Presentation.Village
     /// It shows up when the selected building trains troops. Like the training phase (T37),
     /// it never asks "is this the barracks?": a building trains when its level gives training capacity.
     /// </summary>
+    /// <remarks>
+    /// The list of troops can grow during the game (a conquered region unlocks one — T75). It is read again each time
+    /// the panel is drawn, so a troop unlocked in a battle shows up the next time a barracks is selected.
+    /// </remarks>
     public sealed class TrainingPanelPresenter : IDisposable
     {
         private readonly VillageSelection _selection;
@@ -23,7 +27,7 @@ namespace TheFirstKing.Presentation.Village
         private readonly IUnitCatalog _catalog;
         private readonly ITrainingPanelView _view;
         private readonly IOptionListView _unitOptions;
-        private readonly IReadOnlyList<IUnitDefinition> _units;
+        private int _optionCount;
         private bool _isDisposed;
 
         public TrainingPanelPresenter(
@@ -44,9 +48,9 @@ namespace TheFirstKing.Presentation.Village
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _unitOptions = unitOptions ?? throw new ArgumentNullException(nameof(unitOptions));
-            _units = _catalog.Units;
 
-            _unitOptions.SetOptionCount(_units.Count);
+            _optionCount = _catalog.Units.Count;
+            _unitOptions.SetOptionCount(_optionCount);
             _unitOptions.OptionClicked += HandleOptionClicked;
             _selection.Changed += Refresh;
             _wallet.AmountChanged += HandleAmountChanged;
@@ -81,13 +85,13 @@ namespace TheFirstKing.Presentation.Village
 
         private void HandleOptionClicked(int index)
         {
-            if (index < 0 || index >= _units.Count)
+            if (index < 0 || index >= _optionCount)
             {
                 throw new ArgumentOutOfRangeException(nameof(index), index, "The barracks has no such option.");
             }
 
             // false = not enough resources: nothing changes. On success the queue and the wallet raise their events.
-            _ = _trainingService.TryTrain(_units[index]);
+            _ = _trainingService.TryTrain(_catalog.Units[index]);
         }
 
         private void HandleAmountChanged(ResourceType type, int newAmount)
@@ -109,10 +113,17 @@ namespace TheFirstKing.Presentation.Village
             }
 
             _view.SetVisible(true);
-            for (int i = 0; i < _units.Count; i++)
+            IReadOnlyList<IUnitDefinition> units = _catalog.Units;
+            if (units.Count != _optionCount)
             {
-                ResourceCost cost = _units[i].TrainingCost;
-                _unitOptions.SetOption(i, UiText.TrainOption(_catalog.GetDisplayName(_units[i]), cost), _wallet.CanAfford(cost));
+                _optionCount = units.Count;
+                _unitOptions.SetOptionCount(_optionCount);
+            }
+
+            for (int i = 0; i < units.Count; i++)
+            {
+                ResourceCost cost = units[i].TrainingCost;
+                _unitOptions.SetOption(i, UiText.TrainOption(_catalog.GetDisplayName(units[i]), cost), _wallet.CanAfford(cost));
             }
 
             _view.SetQueueText(UiText.TrainingQueue(DescribeQueue()));
@@ -149,7 +160,7 @@ namespace TheFirstKing.Presentation.Village
         private IReadOnlyList<string> DescribeReserve()
         {
             var parts = new List<string>();
-            foreach (IUnitDefinition unit in _units)
+            foreach (IUnitDefinition unit in _catalog.Units)
             {
                 int count = _reserve.GetCount(unit);
                 if (count > 0)

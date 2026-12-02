@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheFirstKing.Presentation.Common;
+using TheFirstKing.Presentation.Game;
 using TheFirstKing.Presentation.HUD;
 using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
@@ -20,6 +21,12 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Header("HUD")]
         [SerializeField] private ResourceBarView _resourceBarView;
         [SerializeField] private DayPanelView _dayPanelView;
+
+        [Tooltip("The enemy growth countdown, under the day panel.")]
+        [SerializeField] private TextView _enemyGrowthText;
+
+        [Tooltip("The end of the game panel: the last child of the HUD, so it covers everything.")]
+        [SerializeField] private GameOverView _gameOverView;
 
         [Header("Screens")]
         [Tooltip("Switches between the map and the village. Sits on this same [MainScene] object.")]
@@ -44,6 +51,10 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         public IResourceBarView ResourceBar => Require(_resourceBarView, nameof(_resourceBarView));
 
         public IDayPanelView DayPanel => Require(_dayPanelView, nameof(_dayPanelView));
+
+        public ITextView EnemyGrowth => Require(_enemyGrowthText, nameof(_enemyGrowthText));
+
+        public IGameOverView GameOver => Require(_gameOverView, nameof(_gameOverView));
 
         public IMainScreenView Screens => Require(_mainScreenView, nameof(_mainScreenView));
 

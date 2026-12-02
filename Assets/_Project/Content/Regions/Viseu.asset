@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Viseu
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Viseu
-  _rewardText: Libera Machadeiro
   _mapPosition: {x: 20, y: 86}
   _neighbours:
   - {fileID: 11400000, guid: 2a569d9356c838f44b4fa9818324fe29, type: 2}
@@ -24,5 +23,20 @@ MonoBehaviour:
     _position: {x: 7, y: 2}
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 3}
-  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _position: {x: 7, y: 1}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 4}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 0}
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _position: {x: 7, y: 5}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _position: {x: 8, y: 2}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
     _position: {x: 9, y: 2}
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _position: {x: 9, y: 3}
+  _dailyIncome: []
+  _unlockedUnits:
+  - {fileID: 11400000, guid: f18ea28595c1a4546828e9d9cb5b8eed, type: 2}
