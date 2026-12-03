@@ -27,7 +27,7 @@ namespace TheFirstKing.Tests.EditMode.Editor
             UnitArtRow row = UnitArtTableReader.Read(Table("Espadachim;Units/Player/portugues_soldado.png;0"))[0];
 
             Assert.That(row.AssetName, Is.EqualTo("Espadachim"));
-            Assert.That(row.SpritePath, Is.EqualTo("Assets/_Project/Art/Units/Player/portugues_soldado.png"));
+            Assert.That(row.FramePaths, Is.EqualTo(new[] { "Assets/_Project/Art/Units/Player/portugues_soldado.png" }));
             Assert.That(row.HasSprite, Is.True);
             Assert.That(row.FacesLeft, Is.False);
         }
@@ -55,7 +55,7 @@ namespace TheFirstKing.Tests.EditMode.Editor
             UnitArtRow row = UnitArtTableReader.Read(Table("Templario;;0"))[0];
 
             Assert.That(row.HasSprite, Is.False);
-            Assert.That(row.SpritePath, Is.Empty);
+            Assert.That(row.FramePaths, Is.Empty);
         }
 
         [Test]
@@ -100,6 +100,44 @@ namespace TheFirstKing.Tests.EditMode.Editor
 
             Assert.That(exception.Message, Does.Contain("line 2"));
             Assert.That(exception.Message, Does.Contain("Sprite"));
+        }
+
+        [Test]
+        public void Read_TwoFramesJoinedWithPlus_ReadsTheLoopInOrder()
+        {
+            UnitArtRow row = UnitArtTableReader.Read(Table(
+                "Espadachim;Units/Player/portugues_soldado.png+Units/Player/portugues_soldado_2.png;0"))[0];
+
+            Assert.That(row.FramePaths, Is.EqualTo(new[]
+            {
+                "Assets/_Project/Art/Units/Player/portugues_soldado.png",
+                "Assets/_Project/Art/Units/Player/portugues_soldado_2.png"
+            }));
+            Assert.That(row.HasSprite, Is.True);
+        }
+
+        [Test]
+        public void Read_SpacesAroundPlus_AreIgnored()
+        {
+            UnitArtRow row = UnitArtTableReader.Read(Table("Espadachim;Units/a.png + Units/b.png;0"))[0];
+
+            Assert.That(row.FramePaths, Is.EqualTo(new[] { "Assets/_Project/Art/Units/a.png", "Assets/_Project/Art/Units/b.png" }));
+        }
+
+        [TestCase("Units/a.png++Units/b.png")]
+        [TestCase("Units/a.png+")]
+        [TestCase("+Units/a.png")]
+        public void Read_EmptyFrame_ThrowsFormatNamingTheColumn(string cell)
+        {
+            FormatException exception = Assert.Throws<FormatException>(() => UnitArtTableReader.Read(Table($"Espadachim;{cell};0")));
+
+            Assert.That(exception.Message, Does.Contain("Sprite"));
+        }
+
+        [Test]
+        public void Read_WrongPathInSecondFrame_ThrowsFormat()
+        {
+            Assert.Throws<FormatException>(() => UnitArtTableReader.Read(Table("Espadachim;Units/a.png+Units/b.jpg;0")));
         }
 
         [TestCase("2")]

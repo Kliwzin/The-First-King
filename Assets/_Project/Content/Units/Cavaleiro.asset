@@ -31,5 +31,7 @@ MonoBehaviour:
   _damageModifiers:
   - _targetClass: 2
     _percent: 150
-  _battleSprite: {fileID: 21300000, guid: 52feca730298cbb4fbaacc45ff5f6446, type: 3}
+  _battleIdleFrames:
+  - {fileID: 21300000, guid: 52feca730298cbb4fbaacc45ff5f6446, type: 3}
+  - {fileID: 21300000, guid: c46aeb2a1f255434b9a506cb0141a6f1, type: 3}
   _battleSpriteFacesLeft: 0

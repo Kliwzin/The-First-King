@@ -14,12 +14,17 @@ namespace TheFirstKing.Presentation.Village
     /// <summary>
     /// Passive view of the village grid: the ground (the <see cref="VillageBoardArtSO"/> sprite, or placeholder
     /// colours), each building with its sprite centred on its area and a small tag under it (or, without art,
-    /// a coloured square with its name), faded while under work, and the placement ghost. It also reports pointer
-    /// input as cells. The GameObject's position is the bottom-left corner of the grid.
+    /// a coloured square with its name), faded while under work, and the placement ghost. A building with more than
+    /// one frame plays them in a loop, and plays its collection once when asked. It also reports pointer input as
+    /// cells. The GameObject's position is the bottom-left corner of the grid.
     /// </summary>
     /// <remarks>
     /// Pointer events come from the EventSystem through a Physics 2D Raycaster on the camera and the
     /// BoxCollider2D on this object, so a UI panel over the grid blocks them automatically.
+    /// The loops run on one clock for the whole board, each building from its own point of the loop
+    /// (<see cref="FrameTimeline.LoopStartSeconds"/>); the speeds come from the <see cref="VillageBoardArtSO"/>, and
+    /// without that asset the buildings show their first frame only and never collect. A collection asked while the
+    /// board is hidden (the map is on the screen) is skipped, and one still playing when the board hides is stopped.
     /// </remarks>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(BoxCollider2D))]
@@ -55,7 +60,8 @@ namespace TheFirstKing.Presentation.Village
         [SerializeField] private Color _labelColor = Color.white;
 
         [Header("Art")]
-        [Tooltip("Ground sprite of the grid. Empty (or an empty slot) = the placeholder colours above.")]
+        [Tooltip("Ground sprite of the grid (an empty slot = the placeholder colours above) and the speed of the buildings' " +
+                 "animations. Empty = placeholder colours and buildings standing on their first frame.")]
         [SerializeField] private VillageBoardArtSO _art;
 
         [Tooltip("Darkness of every other tile over the ground art, to keep the grid readable (0 = no checker).")]
@@ -75,6 +81,11 @@ namespace TheFirstKing.Presentation.Village
 
         private readonly Dictionary<int, SpriteRenderer> _buildingBodies = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, TextMeshPro> _buildingLabels = new Dictionary<int, TextMeshPro>();
+        private readonly Dictionary<int, BuildingMarker> _buildingMarkers = new Dictionary<int, BuildingMarker>();
+        private readonly Dictionary<int, float> _buildingLoopStarts = new Dictionary<int, float>();
+        private readonly Dictionary<int, IReadOnlyList<Sprite>> _collectFrames = new Dictionary<int, IReadOnlyList<Sprite>>();
+        private readonly Dictionary<int, float> _collectStarts = new Dictionary<int, float>();
+        private readonly List<int> _collectsToStop = new List<int>();
 
         private BoxCollider2D _pointerArea;
         private Sprite _squareSprite;
@@ -85,6 +96,7 @@ namespace TheFirstKing.Presentation.Village
         private bool _isPointerInside;
         private bool _hasHoveredCell;
         private GridPosition _hoveredCell;
+        private float _animationSeconds;
 
         public event Action<GridPosition> CellHovered;
 
@@ -120,6 +132,7 @@ namespace TheFirstKing.Presentation.Village
         private void OnDisable()
         {
             _cancelAction.Disable();
+            StopAllCollects();
         }
 
         private void OnDestroy()
@@ -130,6 +143,31 @@ namespace TheFirstKing.Presentation.Village
         }
 
         private void Update()
+        {
+            _animationSeconds += Time.deltaTime;
+            foreach (int id in _buildingBodies.Keys)
+            {
+                if (_collectFrames.ContainsKey(id))
+                {
+                    ShowCollectFrame(id);
+                }
+                else
+                {
+                    ShowIdleFrame(id);
+                }
+            }
+
+            // A finished collection goes back to the building's own look outside the loop above.
+            foreach (int id in _collectsToStop)
+            {
+                StopCollect(id);
+            }
+
+            _collectsToStop.Clear();
+            ReportHoveredCell();
+        }
+
+        private void ReportHoveredCell()
         {
             // Only while the pointer is over the grid: reports the cell under it when it changes.
             if (!_isPointerInside || _eventCamera == null || Pointer.current == null)
@@ -191,11 +229,19 @@ namespace TheFirstKing.Presentation.Village
                 _buildingLabels.Add(id, CreateLabel(body.transform.parent));
             }
 
+            // A new look (work done, upgrade started) ends a collection still playing.
+            _collectFrames.Remove(id);
+            _collectStarts.Remove(id);
+            _buildingMarkers[id] = marker;
             Footprint footprint = marker.Footprint;
             Color color;
             if (marker.HasSprite)
             {
+                _buildingLoopStarts[id] = IsAnimated(marker)
+                    ? FrameTimeline.LoopStartSeconds(id, _art.IdleFrameSeconds, marker.Frames.Count)
+                    : 0f;
                 PlaceSprite(body, marker.Sprite, marker.Origin, footprint);
+                ShowIdleFrame(id);
                 color = Color.white;
             }
             else
@@ -216,6 +262,18 @@ namespace TheFirstKing.Presentation.Village
             label.outlineWidth = marker.HasSprite ? _spriteLabelOutlineWidth : 0f;
             label.rectTransform.sizeDelta = new Vector2(footprint.Width * _cellSize, footprint.Height * _cellSize);
             label.transform.position = AreaCentre(marker.Origin, footprint);
+        }
+
+        public void PlayCollect(int id, IReadOnlyList<Sprite> frames)
+        {
+            if (!isActiveAndEnabled || _art == null || frames.Count == 0 || !_buildingMarkers.ContainsKey(id))
+            {
+                return;
+            }
+
+            _collectFrames[id] = frames;
+            _collectStarts[id] = _animationSeconds;
+            ShowCollectFrame(id);
         }
 
         public void ShowGhost(GridPosition origin, Footprint footprint, Sprite sprite, bool isValid)
@@ -269,6 +327,71 @@ namespace TheFirstKing.Presentation.Village
                     CancelRequested?.Invoke();
                     break;
             }
+        }
+
+        private bool IsAnimated(BuildingMarker marker)
+        {
+            return marker.Frames.Count > 1 && _art != null;
+        }
+
+        private void ShowIdleFrame(int id)
+        {
+            BuildingMarker marker = _buildingMarkers[id];
+            if (!IsAnimated(marker))
+            {
+                return;
+            }
+
+            int frame = FrameTimeline.LoopFrame(_animationSeconds + _buildingLoopStarts[id], _art.IdleFrameSeconds, marker.Frames.Count);
+            SpriteRenderer body = _buildingBodies[id];
+            if (!ReferenceEquals(body.sprite, marker.Frames[frame]))
+            {
+                PlaceSprite(body, marker.Frames[frame], marker.Origin, marker.Footprint);
+            }
+        }
+
+        private void ShowCollectFrame(int id)
+        {
+            IReadOnlyList<Sprite> frames = _collectFrames[id];
+            if (!FrameTimeline.TryGetOnceFrame(_animationSeconds - _collectStarts[id], _art.CollectFrameSeconds, frames.Count, out int frame))
+            {
+                _collectsToStop.Add(id);
+                return;
+            }
+
+            SpriteRenderer body = _buildingBodies[id];
+            if (!ReferenceEquals(body.sprite, frames[frame]))
+            {
+                BuildingMarker marker = _buildingMarkers[id];
+                PlaceSprite(body, frames[frame], marker.Origin, marker.Footprint);
+            }
+        }
+
+        private void StopCollect(int id)
+        {
+            if (!_collectFrames.Remove(id))
+            {
+                return;
+            }
+
+            _collectStarts.Remove(id);
+            BuildingMarker marker = _buildingMarkers[id];
+            if (marker.HasSprite)
+            {
+                PlaceSprite(_buildingBodies[id], marker.Sprite, marker.Origin, marker.Footprint);
+                ShowIdleFrame(id);
+            }
+        }
+
+        private void StopAllCollects()
+        {
+            _collectsToStop.AddRange(_collectFrames.Keys);
+            foreach (int id in _collectsToStop)
+            {
+                StopCollect(id);
+            }
+
+            _collectsToStop.Clear();
         }
 
         private void HandleCancelPerformed(InputAction.CallbackContext context)

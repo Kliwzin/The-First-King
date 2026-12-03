@@ -12,7 +12,8 @@ namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
     /// Passive view of the battle grid. Each troop is drawn with its sprite, standing on its feet at the bottom of the
-    /// tile, or, while it has no art, with a placeholder square of its side's colour and a short label. The zones are
+    /// tile and playing its standing loop when it has more than one frame (also while it slides), or, while it has no
+    /// art, with a placeholder square of its side's colour and a short label. The zones are
     /// drawn with the ground sprites of the <see cref="BattleBoardArtSO"/>, or tinted by zone while a slot is empty.
     /// During the battle the troops slide between tiles, flash when hit, show a health bar and vanish
     /// when they die. The GameObject's position is the bottom-left corner of the grid.
@@ -22,6 +23,9 @@ namespace TheFirstKing.Presentation.Combat
     /// (drag a troop, right-click) through the Physics 2D Raycaster on the battle camera.
     /// Drags that start in the UI (the reserve) end in screen positions, so the view also converts
     /// screen positions into cells with the battle camera.
+    /// The standing loop runs on one clock for the whole board; each troop starts at its own point of the loop
+    /// (<see cref="FrameTimeline.LoopStartSeconds"/>), so the army does not move in step. Its speed comes from the
+    /// <see cref="BattleBoardArtSO"/>; without that asset the troops show their first frame only.
     /// </remarks>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(BoxCollider2D))]
@@ -70,7 +74,8 @@ namespace TheFirstKing.Presentation.Combat
         [SerializeField] private Color _invalidDropColor = new Color(0.95f, 0.20f, 0.20f, 0.45f);
 
         [Header("Art")]
-        [Tooltip("Ground sprites of the zones. Empty (or an empty slot) = the placeholder colours above.")]
+        [Tooltip("Ground sprites of the zones (an empty slot = the placeholder colours above) and the speed of the troops' " +
+                 "standing loop. Empty = placeholder colours and troops standing on their first frame.")]
         [SerializeField] private BattleBoardArtSO _art;
 
         [Tooltip("Darkness of every other tile over the ground art, to keep the grid readable (0 = no checker).")]
@@ -106,6 +111,8 @@ namespace TheFirstKing.Presentation.Combat
         private readonly List<Vector3> _currentCorners = new List<Vector3>();
         private readonly List<Vector3> _targetCorners = new List<Vector3>();
         private readonly List<float> _flashSecondsLeft = new List<float>();
+        private readonly List<IReadOnlyList<Sprite>> _unitFrames = new List<IReadOnlyList<Sprite>>();
+        private readonly List<float> _unitLoopStarts = new List<float>();
 
         private BoxCollider2D _pointerArea;
         private Sprite _squareSprite;
@@ -113,6 +120,7 @@ namespace TheFirstKing.Presentation.Combat
         private int _width;
         private int _height;
         private bool _isDragging;
+        private float _animationSeconds;
 
         public event Action<GridPosition> DragStarted;
 
@@ -222,12 +230,15 @@ namespace TheFirstKing.Presentation.Combat
         {
             // Animation only: where each troop is and what happens is decided by the simulation.
             float deltaSeconds = Time.deltaTime;
+            _animationSeconds += deltaSeconds;
             for (int i = 0; i < _unitBodies.Count; i++)
             {
                 if (!_unitBodies[i].enabled)
                 {
                     continue;
                 }
+
+                ShowIdleFrame(i);
 
                 if (_currentCorners[i] != _targetCorners[i])
                 {
@@ -322,6 +333,8 @@ namespace TheFirstKing.Presentation.Combat
 
             _unitColors.Add(Color.white);
             _unitHasSprite.Add(false);
+            _unitFrames.Add(Array.Empty<Sprite>());
+            _unitLoopStarts.Add(0f);
             _currentCorners.Add(Vector3.zero);
             _targetCorners.Add(Vector3.zero);
             _flashSecondsLeft.Add(0f);
@@ -342,7 +355,13 @@ namespace TheFirstKing.Presentation.Combat
             if (marker.HasSprite)
             {
                 // Native size (32 px at 32 PPU = one tile), untinted; the drawing itself tells the sides apart.
+                // Every frame has its pivot at the feet, so changing frames never moves the troop.
+                _unitFrames[index] = marker.IdleFrames;
+                _unitLoopStarts[index] = IsAnimated(index)
+                    ? FrameTimeline.LoopStartSeconds(index, _art.IdleFrameSeconds, marker.IdleFrames.Count)
+                    : 0f;
                 body.sprite = marker.Sprite;
+                ShowIdleFrame(index);
                 body.flipX = marker.FlipX;
                 body.transform.localScale = Vector3.one;
                 _unitColors[index] = Color.white;
@@ -351,6 +370,7 @@ namespace TheFirstKing.Presentation.Combat
             else
             {
                 float size = _cellSize - (2f * _unitInset);
+                _unitFrames[index] = Array.Empty<Sprite>();
                 body.sprite = _squareSprite;
                 body.flipX = false;
                 body.transform.localScale = new Vector3(size, size, 1f);
@@ -366,6 +386,27 @@ namespace TheFirstKing.Presentation.Combat
             _healthBars[index].enabled = false;
 
             PlaceMarker(index);
+        }
+
+        private bool IsAnimated(int index)
+        {
+            return _unitFrames[index].Count > 1 && _art != null;
+        }
+
+        private void ShowIdleFrame(int index)
+        {
+            if (!IsAnimated(index))
+            {
+                return;
+            }
+
+            IReadOnlyList<Sprite> frames = _unitFrames[index];
+            int frame = FrameTimeline.LoopFrame(_animationSeconds + _unitLoopStarts[index], _art.IdleFrameSeconds, frames.Count);
+            SpriteRenderer body = _unitBodies[index];
+            if (!ReferenceEquals(body.sprite, frames[frame]))
+            {
+                body.sprite = frames[frame];
+            }
         }
 
         private void PlaceMarker(int index)

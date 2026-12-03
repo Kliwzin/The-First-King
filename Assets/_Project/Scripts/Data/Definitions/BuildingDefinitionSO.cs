@@ -38,32 +38,39 @@ namespace TheFirstKing.Data.Definitions
         [SerializeField] private BuildingLevelEntry[] _levels = Array.Empty<BuildingLevelEntry>();
 
         // Filled by The First King → Art → Import Art Tables (Content/Tables/BuildingArt.csv).
-        // The sprite of each level is in its element of Levels.
+        // The frames of each level are in its element of Levels.
         [Header("Art")]
         [Tooltip("Sprite while a new copy is being built. Empty = placeholder square (\"Em obra\").")]
         [SerializeField] private Sprite _underConstructionSprite;
+
+        [Tooltip("Collection, played once on the village grid by each copy that produced when the day passes " +
+                 "(full, collecting, empty). Empty = no collection. The speed is in the Village Board Art.")]
+        [SerializeField] private Sprite[] _collectFrames = Array.Empty<Sprite>();
 
         public string DisplayName => _displayName;
 
         public Color PlaceholderColor => _placeholderColor;
 
-        /// <summary>The sprite of each level (element 0 = level 1); an element may be empty.</summary>
-        public IReadOnlyList<Sprite> LevelSprites
+        /// <summary>The frames of each level (element 0 = level 1); a level may have none.</summary>
+        public IReadOnlyList<IReadOnlyList<Sprite>> LevelFrames
         {
             get
             {
-                var sprites = new Sprite[_levels.Length];
+                var frames = new IReadOnlyList<Sprite>[_levels.Length];
                 for (int i = 0; i < _levels.Length; i++)
                 {
-                    sprites[i] = _levels[i].Sprite;
+                    frames[i] = _levels[i].Frames;
                 }
 
-                return sprites;
+                return frames;
             }
         }
 
         /// <summary>The sprite while a new copy is being built; may be empty.</summary>
         public Sprite UnderConstructionSprite => _underConstructionSprite;
+
+        /// <summary>The frames of the collection animation, in order; may be empty or have empty slots.</summary>
+        public IReadOnlyList<Sprite> CollectFrames => _collectFrames ?? Array.Empty<Sprite>();
 
         /// <inheritdoc />
         public Footprint Footprint => new Footprint(_width, _height);

@@ -43,7 +43,7 @@ namespace TheFirstKing.Presentation.Village
         public UnitArt GetBattleArt(IUnitDefinition unit)
         {
             UnitDefinitionSO asset = Find(unit);
-            return new UnitArt(asset.BattleSprite, asset.BattleSpriteFacesLeft);
+            return new UnitArt(asset.BattleIdleFrames, asset.BattleSpriteFacesLeft);
         }
 
         private UnitDefinitionSO Find(IUnitDefinition unit)

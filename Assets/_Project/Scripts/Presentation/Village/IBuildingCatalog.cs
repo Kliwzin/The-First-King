@@ -19,7 +19,7 @@ namespace TheFirstKing.Presentation.Village
         /// <exception cref="ArgumentException">Thrown when the definition is not in the catalog.</exception>
         Color GetPlaceholderColor(IBuildingDefinition definition);
 
-        /// <summary>The building's sprites (per level and under construction); <see cref="BuildingArt.None"/> when it has none.</summary>
+        /// <summary>The building's art (frames per level, construction picture, collection); <see cref="BuildingArt.None"/> when it has none.</summary>
         /// <exception cref="ArgumentException">Thrown when the definition is not in the catalog.</exception>
         BuildingArt GetArt(IBuildingDefinition definition);
     }

@@ -7,13 +7,13 @@ namespace TheFirstKing.Domain.Village
 {
     /// <summary>
     /// Production phase of "Passar o dia": every ready building adds its daily production,
-    /// at its current level, to the player's resources.
+    /// at its current level, to the player's resources, and <see cref="BuildingProduced"/> tells who produced.
     /// </summary>
     /// <remarks>
     /// Region bonuses also belong to this phase, but they are a separate day tickable,
     /// so this class only knows the village buildings.
     /// </remarks>
-    public sealed class ProductionPhase : IDayTickable
+    public sealed class ProductionPhase : IDayTickable, IVillageProduction
     {
         private readonly IReadOnlyBuildingRegistry _registry;
         private readonly IResourceWallet _wallet;
@@ -31,6 +31,9 @@ namespace TheFirstKing.Domain.Village
         }
 
         /// <inheritdoc />
+        public event Action<Building> BuildingProduced;
+
+        /// <inheritdoc />
         public DayPhase Phase => DayPhase.Production;
 
         /// <inheritdoc />
@@ -43,9 +46,17 @@ namespace TheFirstKing.Domain.Village
                     continue;
                 }
 
+                bool produced = false;
                 foreach (ResourceAmount amount in building.DailyProduction)
                 {
                     _wallet.Add(amount.Type, amount.Amount);
+                    produced |= amount.Amount > 0;
+                }
+
+                // Buildings that give nothing (the barracks) are left out: there is nothing to collect.
+                if (produced)
+                {
+                    BuildingProduced?.Invoke(building);
                 }
             }
         }

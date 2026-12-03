@@ -14,7 +14,8 @@ namespace TheFirstKing.Presentation.Combat
     /// <remarks>
     /// Markers go in the order the battle will use: the player's troops first, in deploy order, then the garrison.
     /// It is the order of <see cref="BattleDeployment.Confirm"/>, so marker i and unit i of the battle are the same troop.
-    /// A troop with a sprite is mirrored when needed so the player's troops face right and the garrison faces left.
+    /// A troop with a sprite is mirrored when needed so the player's troops face right and the garrison faces left;
+    /// its marker carries every frame of its standing loop, and the view plays them.
     /// </remarks>
     public sealed class BattleBoardPresenter : IDisposable
     {
@@ -81,7 +82,7 @@ namespace TheFirstKing.Presentation.Combat
                 string label = UiText.BattleUnitLabel(_catalog.GetDisplayName(placement.Unit));
                 UnitArt art = _catalog.GetBattleArt(placement.Unit);
                 bool flipX = art.HasSprite && SpriteFacing.ShouldFlip(side, art.FacesLeft);
-                markers.Add(new UnitMarker(placement.Position, side, label, art.Sprite, flipX));
+                markers.Add(new UnitMarker(placement.Position, side, label, art.IdleFrames, flipX));
             }
         }
     }

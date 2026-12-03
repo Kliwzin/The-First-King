@@ -14,31 +14,37 @@ namespace TheFirstKing.Editor.Art
     {
         // Field names in BuildingDefinitionSO and BuildingLevelEntry. A rename there must be repeated here.
         private const string LevelsField = "_levels";
-        private const string LevelSpriteField = "_sprite";
+        private const string LevelFramesField = "_frames";
         private const string UnderConstructionSpriteField = "_underConstructionSprite";
+        private const string CollectFramesField = "_collectFrames";
 
         /// <summary>
-        /// Sets the sprite of each level given (element 0 = level 1; null = none) and the construction sprite.
-        /// Levels of the asset beyond the list keep their sprite.
+        /// Sets the frames of each level given (element 0 = level 1; an empty list = none), the construction sprite and
+        /// the collection frames (empty = none). Levels of the asset beyond the list keep their frames.
         /// </summary>
         /// <returns><c>true</c> when something changed.</returns>
-        public static bool Write(BuildingDefinitionSO building, IReadOnlyList<Sprite> levelSprites, Sprite underConstructionSprite)
+        public static bool Write(
+            BuildingDefinitionSO building,
+            IReadOnlyList<IReadOnlyList<Sprite>> levelFrames,
+            Sprite underConstructionSprite,
+            IReadOnlyList<Sprite> collectFrames)
         {
             var serialized = new SerializedObject(building);
             SerializedProperty levels = SerializedFields.Find(serialized, LevelsField);
             bool changed = false;
 
-            int count = Math.Min(levelSprites.Count, levels.arraySize);
+            int count = Math.Min(levelFrames.Count, levels.arraySize);
             for (int i = 0; i < count; i++)
             {
-                SerializedProperty sprite = SerializedFields.FindRelative(levels.GetArrayElementAtIndex(i), LevelSpriteField);
-                changed |= sprite.objectReferenceValue != levelSprites[i];
-                sprite.objectReferenceValue = levelSprites[i];
+                SerializedProperty frames = SerializedFields.FindRelative(levels.GetArrayElementAtIndex(i), LevelFramesField);
+                changed |= SpriteArrays.Write(frames, levelFrames[i]);
             }
 
             SerializedProperty construction = SerializedFields.Find(serialized, UnderConstructionSpriteField);
             changed |= construction.objectReferenceValue != underConstructionSprite;
             construction.objectReferenceValue = underConstructionSprite;
+
+            changed |= SpriteArrays.Write(SerializedFields.Find(serialized, CollectFramesField), collectFrames);
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return changed;

@@ -62,18 +62,19 @@ namespace TheFirstKing.Data.Definitions
         // Filled by The First King → Art → Import Art Tables (Content/Tables/UnitArt.csv).
         // Empty = the battle board keeps drawing the placeholder square for this troop.
         [Header("Art")]
-        [Tooltip("Standing sprite on the battle grid, pivot at the feet. Empty = placeholder square.")]
-        [SerializeField] private Sprite _battleSprite;
+        [Tooltip("Standing (\"parado\") loop on the battle grid, pivot at the feet. Element 0 is the standing sprite; " +
+                 "one element stands still. Empty = placeholder square. The speed is in the Battle Board Art.")]
+        [SerializeField] private Sprite[] _battleIdleFrames = Array.Empty<Sprite>();
 
         [Tooltip("The drawing looks to the left. The board flips it so the player's troops face right and the Moors face left.")]
         [SerializeField] private bool _battleSpriteFacesLeft;
 
         public string DisplayName => _displayName;
 
-        /// <summary>The standing sprite on the battle grid; may be empty (placeholder).</summary>
-        public Sprite BattleSprite => _battleSprite;
+        /// <summary>The standing loop on the battle grid (element 0 = standing sprite); may be empty or have empty slots.</summary>
+        public IReadOnlyList<Sprite> BattleIdleFrames => _battleIdleFrames ?? Array.Empty<Sprite>();
 
-        /// <summary><c>true</c> when <see cref="BattleSprite"/> is drawn looking to the left.</summary>
+        /// <summary><c>true</c> when <see cref="BattleIdleFrames"/> are drawn looking to the left.</summary>
         public bool BattleSpriteFacesLeft => _battleSpriteFacesLeft;
 
         /// <inheritdoc />

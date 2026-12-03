@@ -164,7 +164,32 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
 
             Assert.That(_view.Units[0], Is.EqualTo(
-                new UnitMarker(new GridPosition(2, 1), BattleSide.Attacker, UiText.BattleUnitLabel("Espadachim"), sprite, false)));
+                new UnitMarker(new GridPosition(2, 1), BattleSide.Attacker, UiText.BattleUnitLabel("Espadachim"), new[] { sprite }, false)));
+        }
+
+        [Test]
+        public void DeploymentChanged_TroopWithStandingLoop_PassesEveryFrameInOrder()
+        {
+            Sprite first = _sprites.Create("portugues_soldado");
+            Sprite second = _sprites.Create("portugues_soldado_2");
+            _catalog.WithFrames(_swordsman, false, first, second);
+
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+
+            Assert.That(_view.Units[0].IdleFrames, Is.EqualTo(new[] { first, second }));
+            Assert.That(_view.Units[0].Sprite, Is.SameAs(first));
+        }
+
+        [Test]
+        public void Constructor_GarrisonWithStandingLoop_IsFlippedLikeOneFrame()
+        {
+            // The flip applies to every frame: the loop of a Moor drawn looking right faces left as a whole.
+            _catalog.WithFrames(_infantryman, false, _sprites.Create("a"), _sprites.Create("b"));
+
+            RecreatePresenter();
+
+            Assert.That(_view.Units[0].FlipX, Is.True);
+            Assert.That(_view.Units[0].IdleFrames.Count, Is.EqualTo(2));
         }
 
         [Test]

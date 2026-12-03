@@ -60,6 +60,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private IBattleUnitCatalog _battleUnitCatalog;
         private BattleResultService _battleResults;
         private EnemyGrowthPhase _enemyGrowth;
+        private ProductionPhase _production;
         private GameSession _session;
         private MapSelection _mapSelection;
         private MainNavigation _navigation;
@@ -166,11 +167,14 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // Enemy growth (GDD §8): the strength of the day is applied when a battle opens (BattleFlow).
             _enemyGrowth = new EnemyGrowthPhase(config);
 
+            // The village board listens to the production to play each building's collection.
+            _production = new ProductionPhase(_buildingRegistry, _wallet);
+
             // The calendar sorts the phases by DayPhase, so the order of this list does not matter.
             var dayPhases = new IDayTickable[]
             {
                 new ConstructionPhase(_buildingRegistry),
-                new ProductionPhase(_buildingRegistry, _wallet),
+                _production,
                 regionIncome,
                 new TrainingPhase(_buildingRegistry, _trainingQueue, _reserve),
                 _enemyGrowth,
@@ -276,7 +280,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new DayPanelPresenter(_calendar, context.DayPanel));
             _disposables.Add(new EnemyGrowthPresenter(_calendar, _enemyGrowth, context.EnemyGrowth));
 
-            _disposables.Add(new VillageBoardPresenter(_villageGrid, _buildingRegistry, _buildingCatalog, context.VillageBoard));
+            _disposables.Add(new VillageBoardPresenter(_villageGrid, _buildingRegistry, _buildingCatalog, _production, context.VillageBoard));
             _disposables.Add(new VillagePointerPresenter(_constructionService, _buildingRegistry, _buildingCatalog, _villageSelection, context.VillagePointer, context.PlacementGhost));
             _disposables.Add(new BuildMenuPresenter(_buildingCatalog, _constructionService, _wallet, _buildingRegistry, _villageSelection, context.BuildMenu));
             _disposables.Add(new BuildingPanelPresenter(_villageSelection, _constructionService, _wallet, _buildingCatalog, context.BuildingPanel));

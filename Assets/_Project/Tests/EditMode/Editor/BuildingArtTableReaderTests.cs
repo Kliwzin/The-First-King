@@ -29,7 +29,9 @@ namespace TheFirstKing.Tests.EditMode.Editor
             BuildingArtRow row = BuildingArtTableReader.Read(Table("Quartel;Village/quartel.png;;;"))[0];
 
             Assert.That(row.AssetName, Is.EqualTo("Quartel"));
-            Assert.That(row.LevelSpritePaths, Is.EqualTo(new[] { "Assets/_Project/Art/Village/quartel.png", string.Empty, string.Empty }));
+            Assert.That(row.LevelFramePaths[0], Is.EqualTo(new[] { "Assets/_Project/Art/Village/quartel.png" }));
+            Assert.That(row.LevelFramePaths[1], Is.Empty);
+            Assert.That(row.LevelFramePaths[2], Is.Empty);
             Assert.That(row.UnderConstructionSpritePath, Is.Empty);
             Assert.That(row.HighestLevelWithSprite, Is.EqualTo(1));
         }
@@ -39,7 +41,7 @@ namespace TheFirstKing.Tests.EditMode.Editor
         {
             BuildingArtRow row = BuildingArtTableReader.Read(Table("Mina;Village/mina_1.png;Village/mina_2.png;Village/mina_3.png;Village/obra.png"))[0];
 
-            Assert.That(row.LevelSpritePaths[2], Is.EqualTo("Assets/_Project/Art/Village/mina_3.png"));
+            Assert.That(row.LevelFramePaths[2], Is.EqualTo(new[] { "Assets/_Project/Art/Village/mina_3.png" }));
             Assert.That(row.UnderConstructionSpritePath, Is.EqualTo("Assets/_Project/Art/Village/obra.png"));
             Assert.That(row.HighestLevelWithSprite, Is.EqualTo(3));
             Assert.That(row.SpritePaths.Count(), Is.EqualTo(4));
@@ -62,7 +64,7 @@ namespace TheFirstKing.Tests.EditMode.Editor
 
             BuildingArtRow row = BuildingArtTableReader.Read(table)[0];
 
-            Assert.That(row.LevelSpritePaths.Count, Is.EqualTo(1));
+            Assert.That(row.LevelFramePaths.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -103,6 +105,82 @@ namespace TheFirstKing.Tests.EditMode.Editor
             FormatException exception = Assert.Throws<FormatException>(() => BuildingArtTableReader.Read(Table("Mina;Village/a.png;../b.png;;")));
 
             Assert.That(exception.Message, Does.Contain("Level2"));
+        }
+
+        [Test]
+        public void Read_LevelWithTwoFrames_ReadsTheLoopInOrder()
+        {
+            BuildingArtRow row = BuildingArtTableReader.Read(Table("Fazenda;Village/fazenda.png+Village/fazenda_2.png;;;"))[0];
+
+            Assert.That(row.LevelFramePaths[0], Is.EqualTo(new[]
+            {
+                "Assets/_Project/Art/Village/fazenda.png",
+                "Assets/_Project/Art/Village/fazenda_2.png"
+            }));
+            Assert.That(row.HighestLevelWithSprite, Is.EqualTo(1));
+            Assert.That(row.SpritePaths.Count(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Read_EmptyFrameInALevel_ThrowsFormatNamingTheColumn()
+        {
+            FormatException exception = Assert.Throws<FormatException>(() => BuildingArtTableReader.Read(Table("Fazenda;Village/fazenda.png+;;;")));
+
+            Assert.That(exception.Message, Does.Contain("Level1"));
+        }
+
+        [Test]
+        public void Read_SeveralImagesForConstruction_ThrowsFormatNamingTheColumn()
+        {
+            // The construction picture is one image; only animations take frames joined with '+'.
+            FormatException exception = Assert.Throws<FormatException>(() =>
+                BuildingArtTableReader.Read(Table("Mina;Village/a.png;;;Village/obra.png+Village/obra_2.png")));
+
+            Assert.That(exception.Message, Does.Contain("UnderConstruction"));
+        }
+
+        [Test]
+        public void Read_CollectColumn_ReadsTheFramesInOrder()
+        {
+            CsvTable table = TestTables.Table("BuildingArt.csv", "Asset;Level1;UnderConstruction;Collect",
+                "Mina;Village/mina_ouro.png;;Village/mina_ouro.png+Village/mina_ouro_coleta_2.png+Village/mina_ouro_coleta_3.png");
+
+            BuildingArtRow row = BuildingArtTableReader.Read(table)[0];
+
+            Assert.That(row.CollectFramePaths, Is.EqualTo(new[]
+            {
+                "Assets/_Project/Art/Village/mina_ouro.png",
+                "Assets/_Project/Art/Village/mina_ouro_coleta_2.png",
+                "Assets/_Project/Art/Village/mina_ouro_coleta_3.png"
+            }));
+            Assert.That(row.SpritePaths.Count(), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Read_EmptyCollectCell_HasNoCollection()
+        {
+            CsvTable table = TestTables.Table("BuildingArt.csv", "Asset;Level1;UnderConstruction;Collect", "Quartel;Village/quartel.png;;");
+
+            Assert.That(BuildingArtTableReader.Read(table)[0].CollectFramePaths, Is.Empty);
+        }
+
+        [Test]
+        public void Read_NoCollectColumn_HasNoCollection()
+        {
+            // The column is optional: a table from before the collection still reads.
+            BuildingArtRow row = BuildingArtTableReader.Read(Table("Quartel;Village/quartel.png;;;"))[0];
+
+            Assert.That(row.CollectFramePaths, Is.Empty);
+        }
+
+        [Test]
+        public void Read_EmptyCollectFrame_ThrowsFormatNamingTheColumn()
+        {
+            CsvTable table = TestTables.Table("BuildingArt.csv", "Asset;Level1;UnderConstruction;Collect", "Mina;Village/a.png;;Village/a.png++Village/b.png");
+
+            FormatException exception = Assert.Throws<FormatException>(() => BuildingArtTableReader.Read(table));
+
+            Assert.That(exception.Message, Does.Contain("Collect"));
         }
 
         [Test]

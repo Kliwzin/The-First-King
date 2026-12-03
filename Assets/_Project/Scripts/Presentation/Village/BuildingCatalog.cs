@@ -49,7 +49,7 @@ namespace TheFirstKing.Presentation.Village
         public BuildingArt GetArt(IBuildingDefinition definition)
         {
             BuildingDefinitionSO asset = Find(definition);
-            return new BuildingArt(asset.LevelSprites, asset.UnderConstructionSprite);
+            return new BuildingArt(asset.LevelFrames, asset.UnderConstructionSprite, asset.CollectFrames);
         }
 
         private BuildingDefinitionSO Find(IBuildingDefinition definition)

@@ -3,37 +3,46 @@ using System.Collections.Generic;
 namespace TheFirstKing.Editor.Art
 {
     /// <summary>
-    /// One row of the building art table: the sprite of each level and the one of a copy being built.
+    /// One row of the building art table: the frames of each level, the picture of a copy being built and the frames
+    /// of the collection.
     /// </summary>
     public sealed class BuildingArtRow
     {
-        public BuildingArtRow(string assetName, IReadOnlyList<string> levelSpritePaths, string underConstructionSpritePath)
+        public BuildingArtRow(
+            string assetName,
+            IReadOnlyList<IReadOnlyList<string>> levelFramePaths,
+            string underConstructionSpritePath,
+            IReadOnlyList<string> collectFramePaths)
         {
             AssetName = assetName;
-            LevelSpritePaths = levelSpritePaths;
+            LevelFramePaths = levelFramePaths;
             UnderConstructionSpritePath = underConstructionSpritePath;
+            CollectFramePaths = collectFramePaths;
         }
 
         /// <summary>Name of the building asset (without .asset) in Content/Buildings.</summary>
         public string AssetName { get; }
 
         /// <summary>
-        /// Asset path of the image of each level column (element 0 = level 1); empty = no sprite of its own
-        /// (the game shows the level below).
+        /// Asset paths of the frames of each level column (element 0 = level 1), in order: one = it stands still,
+        /// several = its standing loop, none = no picture of its own (the game shows the level below).
         /// </summary>
-        public IReadOnlyList<string> LevelSpritePaths { get; }
+        public IReadOnlyList<IReadOnlyList<string>> LevelFramePaths { get; }
 
         /// <summary>Asset path of the construction image, or empty (the game shows the placeholder).</summary>
         public string UnderConstructionSpritePath { get; }
+
+        /// <summary>Asset paths of the frames of the collection, in order; empty = no collection.</summary>
+        public IReadOnlyList<string> CollectFramePaths { get; }
 
         /// <summary>Every image the row names, without the empty cells.</summary>
         public IEnumerable<string> SpritePaths
         {
             get
             {
-                foreach (string path in LevelSpritePaths)
+                foreach (IReadOnlyList<string> frames in LevelFramePaths)
                 {
-                    if (path.Length > 0)
+                    foreach (string path in frames)
                     {
                         yield return path;
                     }
@@ -43,6 +52,11 @@ namespace TheFirstKing.Editor.Art
                 {
                     yield return UnderConstructionSpritePath;
                 }
+
+                foreach (string path in CollectFramePaths)
+                {
+                    yield return path;
+                }
             }
         }
 
@@ -51,9 +65,9 @@ namespace TheFirstKing.Editor.Art
         {
             get
             {
-                for (int level = LevelSpritePaths.Count; level > 0; level--)
+                for (int level = LevelFramePaths.Count; level > 0; level--)
                 {
-                    if (LevelSpritePaths[level - 1].Length > 0)
+                    if (LevelFramePaths[level - 1].Count > 0)
                     {
                         return level;
                     }

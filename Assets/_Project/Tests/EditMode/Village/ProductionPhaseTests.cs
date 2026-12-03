@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Calendar;
@@ -17,6 +18,7 @@ namespace TheFirstKing.Tests.EditMode.Village
         private ResourceWallet _wallet;
         private ProductionPhase _phase;
         private FakeBuildingDefinition _lumberMill;
+        private List<Building> _produced;
 
         [SetUp]
         public void SetUp()
@@ -24,6 +26,8 @@ namespace TheFirstKing.Tests.EditMode.Village
             _registry = new BuildingRegistry();
             _wallet = new ResourceWallet();
             _phase = new ProductionPhase(_registry, _wallet);
+            _produced = new List<Building>();
+            _phase.BuildingProduced += _produced.Add;
 
             // Madeireira from doc 03: 20 / 30 / 45 wood per day.
             _lumberMill = new FakeBuildingDefinition(new Footprint(2, 2), ResourceCost.Empty)
@@ -122,6 +126,75 @@ namespace TheFirstKing.Tests.EditMode.Village
             calendar.TryAdvanceDay();
 
             Assert.That(_wallet.Get(ResourceType.Wood), Is.EqualTo(20));
+        }
+
+        [Test]
+        public void OnDayAdvanced_ReadyBuilding_TellsItProduced()
+        {
+            Building building = Building.CreateReady(_lumberMill, new GridPosition(0, 0));
+            _registry.Add(building);
+
+            _phase.OnDayAdvanced(NextDay);
+
+            Assert.That(_produced, Is.EqualTo(new[] { building }));
+        }
+
+        [Test]
+        public void OnDayAdvanced_BuildingUnderConstruction_IsNotTold()
+        {
+            _registry.Add(Building.CreateUnderConstruction(_lumberMill, new GridPosition(0, 0)));
+
+            _phase.OnDayAdvanced(NextDay);
+
+            Assert.That(_produced, Is.Empty);
+        }
+
+        [Test]
+        public void OnDayAdvanced_BuildingThatProducesNothing_IsNotTold()
+        {
+            var barracks = new FakeBuildingDefinition(new Footprint(3, 3), ResourceCost.Empty, isUnique: true);
+            _registry.Add(Building.CreateReady(barracks, new GridPosition(0, 0)));
+
+            _phase.OnDayAdvanced(NextDay);
+
+            Assert.That(_produced, Is.Empty);
+        }
+
+        [Test]
+        public void OnDayAdvanced_SeveralBuildings_TellsEachOnceInVillageOrder()
+        {
+            Building first = Building.CreateReady(_lumberMill, new GridPosition(4, 0));
+            Building second = Building.CreateReady(_lumberMill, new GridPosition(0, 0));
+            _registry.Add(first);
+            _registry.Add(second);
+
+            _phase.OnDayAdvanced(NextDay);
+
+            Assert.That(_produced, Is.EqualTo(new[] { first, second }));
+        }
+
+        [Test]
+        public void BuildingProduced_Listener_SeesTheResourcesAlreadyAdded()
+        {
+            _registry.Add(Building.CreateReady(_lumberMill, new GridPosition(0, 0)));
+            int woodSeen = -1;
+            _phase.BuildingProduced += _ => woodSeen = _wallet.Get(ResourceType.Wood);
+
+            _phase.OnDayAdvanced(NextDay);
+
+            Assert.That(woodSeen, Is.EqualTo(20));
+        }
+
+        [Test]
+        public void GameCalendar_BuildingPlacedToday_IsToldWhenTheNextDayStarts()
+        {
+            var calendar = new GameCalendar(new IDayTickable[] { _phase, new ConstructionPhase(_registry) }, 60);
+            Building building = Building.CreateUnderConstruction(_lumberMill, new GridPosition(0, 0));
+            _registry.Add(building);
+
+            calendar.TryAdvanceDay();
+
+            Assert.That(_produced, Is.EqualTo(new[] { building }));
         }
     }
 }

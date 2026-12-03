@@ -9,14 +9,18 @@ namespace TheFirstKing.Editor.Art
     /// </summary>
     /// <remarks>
     /// Columns: "Asset" (building asset name), "Level1", "Level2", ... (one per level, as many as wanted, in a row
-    /// from 1; image path from the art folder — see <see cref="ArtPaths"/>; empty = the game shows the level below)
-    /// and "UnderConstruction" (image of a copy being built; empty = placeholder).
+    /// from 1; image path from the art folder — see <see cref="ArtPaths"/>; several frames of a standing loop are
+    /// joined with <see cref="UnitArtTableReader.FrameSeparator"/>; empty = the game shows the level below)
+    /// and "UnderConstruction" (one image of a copy being built; empty = placeholder). The column "Collect" is
+    /// optional: the frames of the collection played when a copy produces (joined with '+'; empty or no column =
+    /// none).
     /// Whether the building, its levels and the images exist is checked by the importer, which sees the project.
     /// </remarks>
     public static class BuildingArtTableReader
     {
         public const string AssetColumn = "Asset";
         public const string UnderConstructionColumn = "UnderConstruction";
+        public const string CollectColumn = "Collect";
 
         private const string LevelColumnPrefix = "Level";
 
@@ -33,7 +37,7 @@ namespace TheFirstKing.Editor.Art
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="table"/> is null.</exception>
         /// <exception cref="FormatException">
         /// Thrown at the first problem: a missing column (Asset, Level1, UnderConstruction), an empty or repeated
-        /// building, a wrong image path.
+        /// building, a wrong image path or an empty frame, several images for the construction.
         /// </exception>
         public static IReadOnlyList<BuildingArtRow> Read(CsvTable table)
         {
@@ -44,6 +48,7 @@ namespace TheFirstKing.Editor.Art
 
             table.RequireColumns(new[] { AssetColumn, LevelColumn(1), UnderConstructionColumn });
             int levelColumns = CountLevelColumns(table);
+            bool hasCollect = table.HasColumn(CollectColumn);
 
             var assets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var rows = new List<BuildingArtRow>(table.Rows.Count);
@@ -60,13 +65,17 @@ namespace TheFirstKing.Editor.Art
                     throw row.Error(AssetColumn, $"the building '{asset}' appears twice.");
                 }
 
-                var levels = new string[levelColumns];
+                var levels = new IReadOnlyList<string>[levelColumns];
                 for (int level = 1; level <= levelColumns; level++)
                 {
-                    levels[level - 1] = UnitArtTableReader.ReadSpritePath(row, LevelColumn(level));
+                    levels[level - 1] = UnitArtTableReader.ReadFramePaths(row, LevelColumn(level));
                 }
 
-                rows.Add(new BuildingArtRow(asset, Array.AsReadOnly(levels), UnitArtTableReader.ReadSpritePath(row, UnderConstructionColumn)));
+                IReadOnlyList<string> collect = hasCollect
+                    ? UnitArtTableReader.ReadFramePaths(row, CollectColumn)
+                    : Array.Empty<string>();
+                rows.Add(new BuildingArtRow(
+                    asset, Array.AsReadOnly(levels), UnitArtTableReader.ReadSpritePath(row, UnderConstructionColumn), collect));
             }
 
             return rows.AsReadOnly();

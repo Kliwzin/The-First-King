@@ -1,11 +1,13 @@
-﻿# The First King — arte das construções na vila (Arte, bloco 1). Uma linha por construção com arte.
+﻿# The First King — arte das construções na vila (Arte, blocos 1 e 2). Uma linha por construção com arte.
 # Asset = nome do asset em Content/Buildings. Level1, Level2, Level3 = imagem de cada nível, a partir de Assets/_Project/Art.
+# Cada nível pode ter os quadros do "parado" em ordem, separados por + (ex.: fazenda.png+fazenda_2.png); um quadro só = parado. Nome de arquivo não pode ter +.
 # Nível vazio = o jogo mostra a imagem do nível de baixo, com "Nv X" embaixo. UnderConstruction = imagem de uma construção nova em obra (vazio = quadrado colorido "Em obra").
 # A imagem é desenhada no tamanho dela (64 px = 2×2 tiles; 96 px = 3×3), centrada na área da construção, nunca escalada.
-# Arte oficial da equipe: um quadro por construção, ainda sem níveis 2–3 nem obra.
-Asset;Level1;Level2;Level3;UnderConstruction
-Quartel;Village/quartel.png;;;
-Madeireira;Village/madeireiro.png;;;
-Pedreira;Village/mina_pedra.png;;;
-Fazenda;Village/fazenda.png;;;
-Mina;Village/mina_ouro.png;;;
+# Collect = quadros da coleta, tocada uma vez por cada cópia que produziu ao passar o dia (cheio + coletando + vazio, separados por +). Vazio = sem coleta.
+# Arte oficial da equipe: um quadro por construção (a Fazenda com os 2 quadros do "parado") e a coleta das 4 que produzem; ainda sem níveis 2–3 nem obra.
+Asset;Level1;Level2;Level3;UnderConstruction;Collect
+Quartel;Village/quartel.png;;;;
+Madeireira;Village/madeireiro.png;;;;Village/madeireiro.png+Village/madeireiro_coleta_2.png+Village/madeireiro_coleta_3.png
+Pedreira;Village/mina_pedra.png;;;;Village/mina_pedra.png+Village/mina_pedra_coleta_2.png+Village/mina_pedra_coleta_3.png
+Fazenda;Village/fazenda.png+Village/fazenda_2.png;;;;Village/fazenda.png+Village/fazenda_coleta_2.png+Village/fazenda_coleta_3.png
+Mina;Village/mina_ouro.png;;;;Village/mina_ouro.png+Village/mina_ouro_coleta_2.png+Village/mina_ouro_coleta_3.png

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
     /// <summary>
-    /// Hand-written fake: a unit catalog filled by each test. Troops have no art unless <see cref="WithArt"/> gives some.
+    /// Hand-written fake: a unit catalog filled by each test. Troops have no art unless <see cref="WithArt"/> (one frame)
+    /// or <see cref="WithFrames"/> (a standing loop) gives some.
     /// </summary>
     internal sealed class FakeUnitCatalog : IBattleUnitCatalog
     {
@@ -25,7 +26,12 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public FakeUnitCatalog WithArt(IUnitDefinition unit, Sprite sprite, bool facesLeft)
         {
-            _art[unit] = new UnitArt(sprite, facesLeft);
+            return WithFrames(unit, facesLeft, sprite);
+        }
+
+        public FakeUnitCatalog WithFrames(IUnitDefinition unit, bool facesLeft, params Sprite[] idleFrames)
+        {
+            _art[unit] = new UnitArt(idleFrames, facesLeft);
             return this;
         }
 

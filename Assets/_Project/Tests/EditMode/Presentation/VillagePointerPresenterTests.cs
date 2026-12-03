@@ -196,7 +196,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         public void Hover_PlacingBuildingWithArt_ShowsGhostWithTheLevelOneSprite()
         {
             Sprite levelOne = _sprites.Create("fazenda");
-            _village.Catalog.WithArt(_village.Farm, new BuildingArt(new[] { levelOne, _sprites.Create("fazenda_nv2") }, _sprites.Create("obra")));
+            _village.Catalog.WithArt(_village.Farm, new BuildingArt(new[] { new[] { levelOne, _sprites.Create("fazenda_2") }, new[] { _sprites.Create("fazenda_nv2") } }, _sprites.Create("obra")));
             _selection.StartPlacing(_village.Farm);
 
             _pointer.Hover(1, 1);

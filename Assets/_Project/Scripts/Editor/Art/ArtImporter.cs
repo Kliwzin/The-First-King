@@ -11,15 +11,16 @@ namespace TheFirstKing.Editor.Art
 {
     /// <summary>
     /// Fills the art fields of the content assets from the art tables in <see cref="ContentImporter.TablesFolder"/>:
-    /// the troops' battle sprites (<see cref="UnitArtTableFile"/>) and the buildings' sprites per level and under
-    /// construction (<see cref="BuildingArtTableFile"/>).
+    /// the frames of the troops' standing loop on the battle grid (<see cref="UnitArtTableFile"/>) and the buildings'
+    /// frames per level, picture under construction and collection (<see cref="BuildingArtTableFile"/>).
     /// </summary>
     /// <remarks>
     /// Same two steps as the content importer: first every row is read and checked against the project (the asset
     /// exists, it has the levels named, each image exists and is imported as a single sprite) and nothing is written;
     /// then the assets are written. Running it again changes only what differs. Assets that are not in a table keep
-    /// their art. The troop sprites get their pivot at the bottom centre (the feet), which the battle board stands
-    /// them on; building sprites are centred on their area by the village board, whatever their pivot.
+    /// their art. Every troop frame gets its pivot at the bottom centre (the feet), which the battle board stands
+    /// them on, so changing frames never moves a troop; building sprites are centred on their area by the village
+    /// board, whatever their pivot.
     /// </remarks>
     internal static class ArtImporter
     {
@@ -43,9 +44,9 @@ namespace TheFirstKing.Editor.Art
             foreach (UnitArtRow row in unitRows)
             {
                 Get(units, row.AssetName, UnitArtTableFile, ContentImporter.UnitsFolder, "troop");
-                if (row.HasSprite)
+                foreach (string path in row.FramePaths)
                 {
-                    CheckSpriteImport(UnitArtTableFile, row.SpritePath);
+                    CheckSpriteImport(UnitArtTableFile, path);
                 }
             }
 
@@ -78,8 +79,8 @@ namespace TheFirstKing.Editor.Art
             foreach (UnitArtRow row in rows)
             {
                 UnitDefinitionSO unit = Get(units, row.AssetName, UnitArtTableFile, ContentImporter.UnitsFolder, "troop");
-                Sprite sprite = row.HasSprite ? PrepareTroopSprite(row.SpritePath) : null;
-                if (UnitArtWriter.Write(unit, sprite, row.FacesLeft))
+                List<Sprite> frames = row.FramePaths.Select(PrepareTroopSprite).ToList();
+                if (UnitArtWriter.Write(unit, frames, row.FacesLeft))
                 {
                     updated.Add(row.AssetName);
                 }
@@ -96,8 +97,9 @@ namespace TheFirstKing.Editor.Art
             foreach (BuildingArtRow row in rows)
             {
                 BuildingDefinitionSO building = Get(buildings, row.AssetName, BuildingArtTableFile, BuildingsFolder, "building");
-                List<Sprite> levelSprites = row.LevelSpritePaths.Select(LoadSpriteOrNull).ToList();
-                if (BuildingArtWriter.Write(building, levelSprites, LoadSpriteOrNull(row.UnderConstructionSpritePath)))
+                List<List<Sprite>> levelFrames = row.LevelFramePaths.Select(level => level.Select(LoadSpriteOrNull).ToList()).ToList();
+                List<Sprite> collectFrames = row.CollectFramePaths.Select(LoadSpriteOrNull).ToList();
+                if (BuildingArtWriter.Write(building, levelFrames, LoadSpriteOrNull(row.UnderConstructionSpritePath), collectFrames))
                 {
                     updated.Add(row.AssetName);
                 }
