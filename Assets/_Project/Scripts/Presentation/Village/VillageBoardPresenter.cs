@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Village;
 using TheFirstKing.Presentation.Common;
+using UnityEngine;
 
 namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
     /// Keeps the village board in sync with the buildings: draws the grid, a marker for each
-    /// building, and redraws a marker when its work finishes or an upgrade starts.
+    /// building (its sprite for the level and status, or the placeholder), and redraws a marker when its work
+    /// finishes or an upgrade starts.
     /// </summary>
     public sealed class VillageBoardPresenter : IDisposable
     {
@@ -67,13 +69,18 @@ namespace TheFirstKing.Presentation.Village
 
         private void Show(Building building)
         {
-            string name = _catalog.GetDisplayName(building.Definition);
+            // With art, the picture says which building it is and only the level (or the work) is written under it.
+            Sprite sprite = _catalog.GetArt(building.Definition).GetSprite(building.Level, building.Status);
+            string label = ReferenceEquals(sprite, null)
+                ? UiText.BuildingMarker(_catalog.GetDisplayName(building.Definition), building.Level, building.Status)
+                : UiText.BuildingLevelTag(building.Level, building.Status);
             var marker = new BuildingMarker(
                 building.Origin,
                 building.Definition.Footprint,
-                UiText.BuildingMarker(name, building.Level, building.Status),
+                label,
                 _catalog.GetPlaceholderColor(building.Definition),
-                !building.IsReady);
+                !building.IsReady,
+                sprite);
 
             _view.ShowBuilding(_shown.IndexOf(building), marker);
         }

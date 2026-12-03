@@ -7,6 +7,7 @@ using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Tests.EditMode.Combat;
 using TheFirstKing.Tests.EditMode.Units;
+using UnityEngine;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
@@ -20,6 +21,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         private BattleDeployment _deployment;
         private FakeBattleBoardView _view;
         private BattleBoardPresenter _presenter;
+        private TestSprites _sprites;
 
         [SetUp]
         public void SetUp()
@@ -46,12 +48,21 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             _view = new FakeBattleBoardView();
             _presenter = new BattleBoardPresenter(_deployment, _catalog, _view);
+            _sprites = new TestSprites();
         }
 
         [TearDown]
         public void TearDown()
         {
             _presenter.Dispose();
+            _sprites.DestroyAll();
+        }
+
+        // The garrison is drawn by the constructor, so art given to its troops needs a new presenter.
+        private void RecreatePresenter()
+        {
+            _presenter.Dispose();
+            _presenter = new BattleBoardPresenter(_deployment, _catalog, _view);
         }
 
         [Test]
@@ -135,6 +146,72 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             Assert.That(_view.Units.Count, Is.EqualTo(2));
             Assert.That(_view.Units[0].Side, Is.EqualTo(BattleSide.Defender));
+        }
+
+        [Test]
+        public void Constructor_TroopsWithoutArt_AreNotFlippedAndHaveNoSprite()
+        {
+            Assert.That(_view.Units[0].HasSprite, Is.False);
+            Assert.That(_view.Units[0].FlipX, Is.False);
+        }
+
+        [Test]
+        public void DeploymentChanged_PlayerTroopWithArtLookingRight_PassesItsSpriteUnflipped()
+        {
+            Sprite sprite = _sprites.Create("portugues_soldado");
+            _catalog.WithArt(_swordsman, sprite, facesLeft: false);
+
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+
+            Assert.That(_view.Units[0], Is.EqualTo(
+                new UnitMarker(new GridPosition(2, 1), BattleSide.Attacker, UiText.BattleUnitLabel("Espadachim"), sprite, false)));
+        }
+
+        [Test]
+        public void DeploymentChanged_PlayerTroopDrawnLookingLeft_IsFlippedToFaceRight()
+        {
+            // The Manganela of the official art looks to the left.
+            _catalog.WithArt(_archer, _sprites.Create("portugues_catapulta"), facesLeft: true);
+
+            _deployment.TryDeploy(_archer, new GridPosition(0, 4));
+
+            Assert.That(_view.Units[0].FlipX, Is.True);
+        }
+
+        [Test]
+        public void Constructor_GarrisonDrawnLookingLeft_IsNotFlipped()
+        {
+            Sprite sprite = _sprites.Create("mouro_soldado");
+            _catalog.WithArt(_infantryman, sprite, facesLeft: true);
+
+            RecreatePresenter();
+
+            Assert.That(_view.Units[0].Sprite, Is.SameAs(sprite));
+            Assert.That(_view.Units[0].FlipX, Is.False);
+            Assert.That(_view.Units[1].FlipX, Is.False);
+        }
+
+        [Test]
+        public void Constructor_GarrisonDrawnLookingRight_IsFlippedToFaceLeft()
+        {
+            _catalog.WithArt(_infantryman, _sprites.Create("portugues_soldado"), facesLeft: false);
+
+            RecreatePresenter();
+
+            Assert.That(_view.Units[0].FlipX, Is.True);
+        }
+
+        [Test]
+        public void DeploymentChanged_OnlySomeTroopsHaveArt_TheOthersKeepThePlaceholder()
+        {
+            _catalog.WithArt(_swordsman, _sprites.Create("portugues_soldado"), facesLeft: false);
+
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+            _deployment.TryDeploy(_archer, new GridPosition(0, 4));
+
+            Assert.That(_view.Units[0].HasSprite, Is.True);
+            Assert.That(_view.Units[1].HasSprite, Is.False);
+            Assert.That(_view.Units[1].Label, Is.EqualTo(UiText.BattleUnitLabel("Arqueiro")));
         }
 
         [Test]

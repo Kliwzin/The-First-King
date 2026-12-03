@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheFirstKing.Data.Art;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Presentation.Common;
@@ -11,10 +12,10 @@ using UnityEngine.InputSystem;
 namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
-    /// Passive view of the village grid, drawn with placeholder squares until the art arrives:
-    /// the tiles, a square with a label for each building (faded while under work) and the
-    /// placement ghost. It also reports pointer input as cells.
-    /// The GameObject's position is the bottom-left corner of the grid.
+    /// Passive view of the village grid: the ground (the <see cref="VillageBoardArtSO"/> sprite, or placeholder
+    /// colours), each building with its sprite centred on its area and a small tag under it (or, without art,
+    /// a coloured square with its name), faded while under work, and the placement ghost. It also reports pointer
+    /// input as cells. The GameObject's position is the bottom-left corner of the grid.
     /// </summary>
     /// <remarks>
     /// Pointer events come from the EventSystem through a Physics 2D Raycaster on the camera and the
@@ -25,7 +26,9 @@ namespace TheFirstKing.Presentation.Village
     public sealed class VillageBoardView : MonoBehaviour, IVillageBoardView, IVillagePointer, IPlacementGhostView,
         IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
-        // Drawing order inside the board: tiles at the back, buildings, their labels, and the ghost on top.
+        // Drawing order inside the board: the ground art at the back, the tiles (or the faint checker over the
+        // ground), buildings, their labels, and the ghost on top.
+        private const int GroundSortingOrder = -1;
         private const int TileSortingOrder = 0;
         private const int BuildingSortingOrder = 1;
         private const int LabelSortingOrder = 2;
@@ -50,6 +53,25 @@ namespace TheFirstKing.Presentation.Village
         [SerializeField, Min(0.1f)] private float _labelFontSize = 2.5f;
 
         [SerializeField] private Color _labelColor = Color.white;
+
+        [Header("Art")]
+        [Tooltip("Ground sprite of the grid. Empty (or an empty slot) = the placeholder colours above.")]
+        [SerializeField] private VillageBoardArtSO _art;
+
+        [Tooltip("Darkness of every other tile over the ground art, to keep the grid readable (0 = no checker).")]
+        [SerializeField, Range(0f, 1f)] private float _artCheckerAlpha = 0.06f;
+
+        [Tooltip("Font size of the level tag under a building drawn with its sprite, in world text units.")]
+        [SerializeField, Min(0.1f)] private float _spriteLabelFontSize = 1.8f;
+
+        [Tooltip("Outline of the level tag, so it reads over the art (0 = none).")]
+        [SerializeField, Range(0f, 1f)] private float _spriteLabelOutlineWidth = 0.25f;
+
+        [Tooltip("Tint of the ghost's sprite where the building can be placed.")]
+        [SerializeField] private Color _validSpriteGhostColor = new Color(0.6f, 1f, 0.6f, 0.75f);
+
+        [Tooltip("Tint of the ghost's sprite where the building cannot be placed.")]
+        [SerializeField] private Color _invalidSpriteGhostColor = new Color(1f, 0.4f, 0.4f, 0.75f);
 
         private readonly Dictionary<int, SpriteRenderer> _buildingBodies = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, TextMeshPro> _buildingLabels = new Dictionary<int, TextMeshPro>();
@@ -132,13 +154,30 @@ namespace TheFirstKing.Presentation.Village
             _pointerArea.size = size;
             _pointerArea.offset = size / 2f;
 
+            Sprite ground = _art == null ? null : _art.GroundTile;
+            bool hasGround = ground != null;
+            if (hasGround)
+            {
+                SpriteRenderer groundRenderer = CreateSquare("Ground", transform, GroundSortingOrder);
+                TiledSprite.Cover(groundRenderer, ground, transform.position, size);
+            }
+
             for (int y = 0; y < height; y++)
             {
                 for (int x = 0; x < width; x++)
                 {
                     SpriteRenderer tile = CreateSquare($"Tile {x},{y}", transform, TileSortingOrder);
                     Place(tile.transform, new GridPosition(x, y), 1, 1);
-                    tile.color = (x + y) % 2 == 0 ? _tileColor : _alternateTileColor;
+                    bool isAlternate = (x + y) % 2 != 0;
+                    if (hasGround)
+                    {
+                        // Over the ground art the tiles only darken every other cell a little.
+                        tile.color = isAlternate ? new Color(0f, 0f, 0f, _artCheckerAlpha) : Color.clear;
+                    }
+                    else
+                    {
+                        tile.color = isAlternate ? _alternateTileColor : _tileColor;
+                    }
                 }
             }
         }
@@ -153,22 +192,46 @@ namespace TheFirstKing.Presentation.Village
             }
 
             Footprint footprint = marker.Footprint;
-            Place(body.transform, marker.Origin, footprint.Width, footprint.Height);
+            Color color;
+            if (marker.HasSprite)
+            {
+                PlaceSprite(body, marker.Sprite, marker.Origin, footprint);
+                color = Color.white;
+            }
+            else
+            {
+                body.sprite = _squareSprite;
+                Place(body.transform, marker.Origin, footprint.Width, footprint.Height);
+                color = marker.Color;
+            }
 
-            Color color = marker.Color;
             color.a = marker.IsUnderWork ? _underWorkAlpha : 1f;
             body.color = color;
 
+            // The label covers the building's area: centred over a placeholder, at the bottom under a sprite.
             TextMeshPro label = _buildingLabels[id];
             label.text = marker.Label;
+            label.fontSize = marker.HasSprite ? _spriteLabelFontSize : _labelFontSize;
+            label.alignment = marker.HasSprite ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
+            label.outlineWidth = marker.HasSprite ? _spriteLabelOutlineWidth : 0f;
             label.rectTransform.sizeDelta = new Vector2(footprint.Width * _cellSize, footprint.Height * _cellSize);
-            label.transform.position = body.transform.position + new Vector3(footprint.Width * _cellSize / 2f, footprint.Height * _cellSize / 2f, 0f);
+            label.transform.position = AreaCentre(marker.Origin, footprint);
         }
 
-        public void ShowGhost(GridPosition origin, Footprint footprint, bool isValid)
+        public void ShowGhost(GridPosition origin, Footprint footprint, Sprite sprite, bool isValid)
         {
-            Place(_ghost.transform, origin, footprint.Width, footprint.Height);
-            _ghost.color = isValid ? _validGhostColor : _invalidGhostColor;
+            if (sprite == null)
+            {
+                _ghost.sprite = _squareSprite;
+                Place(_ghost.transform, origin, footprint.Width, footprint.Height);
+                _ghost.color = isValid ? _validGhostColor : _invalidGhostColor;
+            }
+            else
+            {
+                PlaceSprite(_ghost, sprite, origin, footprint);
+                _ghost.color = isValid ? _validSpriteGhostColor : _invalidSpriteGhostColor;
+            }
+
             _ghost.enabled = true;
         }
 
@@ -223,6 +286,20 @@ namespace TheFirstKing.Presentation.Village
         {
             square.position = Layout.CellToWorld(origin);
             square.localScale = new Vector3(width * _cellSize, height * _cellSize, 1f);
+        }
+
+        private void PlaceSprite(SpriteRenderer spriteRenderer, Sprite sprite, GridPosition origin, Footprint footprint)
+        {
+            // Native size (64 px at 32 PPU = 2 tiles), centred on the building's area whatever its pivot:
+            // a 64 px picture in a 3×3 area keeps its pixels and gets a 16 px border (D05).
+            spriteRenderer.sprite = sprite;
+            spriteRenderer.transform.localScale = Vector3.one;
+            spriteRenderer.transform.position = AreaCentre(origin, footprint) - sprite.bounds.center;
+        }
+
+        private Vector3 AreaCentre(GridPosition origin, Footprint footprint)
+        {
+            return Layout.CellToWorld(origin) + new Vector3(footprint.Width * _cellSize / 2f, footprint.Height * _cellSize / 2f, 0f);
         }
 
         private SpriteRenderer CreateSquare(string objectName, Transform parent, int sortingOrder)

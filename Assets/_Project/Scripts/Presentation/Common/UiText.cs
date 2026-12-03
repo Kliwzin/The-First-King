@@ -23,6 +23,9 @@ namespace TheFirstKing.Presentation.Common
         private const string MarkerReadyFormat = "{0}\nNv {1}";
         private const string MarkerUnderConstructionFormat = "{0}\nEm obra";
         private const string MarkerUpgradingFormat = "{0}\nMelhorando";
+        private const string LevelTagFormat = "Nv {0}";
+        private const string UnderConstructionTag = "Em obra";
+        private const string UpgradingTag = "Melhorando";
         private const string BuildingTitleFormat = "{0} (Nível {1})";
         private const string UpgradeWorkFormat = "Melhorando para o nível {0}: fica pronta amanhã.";
         private const string DailyProductionFormat = "Produz por dia: {0}";
@@ -38,6 +41,7 @@ namespace TheFirstKing.Presentation.Common
         private const string LockedRegionTitleFormat = "{0} (bloqueada)";
         private const string RegionRewardFormat = "Recompensa: {0}";
         private const string GarrisonFormat = "Guarnição: {0}";
+        private const string StrongerGarrisonFormat = "Guarnição (+{0}%): {1}";
         private const string RegionConqueredFormat = "{0} agora é sua!";
         private const string RegionHeldFormat = "{0} resistiu ao ataque.";
         private const string SurvivorsFormat = "Voltaram à reserva: {0}";
@@ -45,6 +49,7 @@ namespace TheFirstKing.Presentation.Common
         private const string DailyIncomeRewardFormat = "+{0} {1}/dia";
         private const string UnitUnlockRewardFormat = "Libera {0}";
         private const string EnemyBonusFormat = "Mouros +{0}%";
+        private const string BattleSpeedFormat = "{0}x";
         private const string EnemyGrowthInDaysFormat = "{0} · mais fortes em {1} dias";
         private const string EnemyGrowthTomorrowFormat = "{0} · mais fortes amanhã";
         private const string EnemyGrowthFinalFormat = "{0} (força máxima)";
@@ -161,6 +166,20 @@ namespace TheFirstKing.Presentation.Common
             };
         }
 
+        /// <summary>
+        /// The small tag under a building drawn with its sprite: the picture already says which building it is.
+        /// </summary>
+        public static string BuildingLevelTag(int level, BuildingStatus status)
+        {
+            return status switch
+            {
+                BuildingStatus.Ready => string.Format(LevelTagFormat, level),
+                BuildingStatus.UnderConstruction => UnderConstructionTag,
+                BuildingStatus.Upgrading => UpgradingTag,
+                _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Building status has no tag.")
+            };
+        }
+
         public static string BuildingTitle(string buildingName, int level)
         {
             return string.Format(BuildingTitleFormat, buildingName, level);
@@ -221,6 +240,12 @@ namespace TheFirstKing.Presentation.Common
             }
         }
 
+        /// <summary>"1x", "2x": the label of the speed button of a battle (GDD §4).</summary>
+        public static string BattleSpeed(int multiplier)
+        {
+            return string.Format(BattleSpeedFormat, multiplier);
+        }
+
         /// <summary>"Esp" for "Espadachim": the label of a troop's placeholder on the battle grid.</summary>
         public static string BattleUnitLabel(string unitName)
         {
@@ -255,10 +280,31 @@ namespace TheFirstKing.Presentation.Common
             return string.IsNullOrEmpty(rewardText) ? NoRegionReward : string.Format(RegionRewardFormat, rewardText);
         }
 
-        /// <summary>"Guarnição: Infante ×2, Arqueiro ×1": the estimated strength of a region.</summary>
+        /// <summary>"Guarnição: Infante ×2, Arqueiro ×1": the estimated strength of a region at the base strength.</summary>
         public static string Garrison(IReadOnlyList<string> unitCounts)
         {
-            return unitCounts.Count == 0 ? EmptyGarrison : string.Format(GarrisonFormat, string.Join(ListSeparator, unitCounts));
+            return Garrison(unitCounts, BaseStrengthPercent);
+        }
+
+        /// <summary>
+        /// "Guarnição (+20%): Infante ×4, Arqueiro ×2": the estimated strength of a region with the strength of the day
+        /// ("Guarnição: ..." at the base strength).
+        /// </summary>
+        public static string Garrison(IReadOnlyList<string> unitCounts, int strengthPercent)
+        {
+            if (unitCounts == null)
+            {
+                throw new ArgumentNullException(nameof(unitCounts));
+            }
+
+            if (unitCounts.Count == 0)
+            {
+                return EmptyGarrison;
+            }
+
+            string list = string.Join(ListSeparator, unitCounts);
+            int bonus = strengthPercent - BaseStrengthPercent;
+            return bonus > 0 ? string.Format(StrongerGarrisonFormat, bonus, list) : string.Format(GarrisonFormat, list);
         }
 
         /// <summary>"Porto agora é sua!": the first line of the result panel after a victory.</summary>

@@ -6,9 +6,9 @@ using UnityEngine.UI;
 namespace TheFirstKing.Presentation.Game
 {
     /// <summary>
-    /// Passive view of the end of the game panel. Leave it active in the scene, as the last child of the HUD
-    /// (drawn over everything, and its full-screen background takes every click): it hides itself when the scene
-    /// loads and the presenter shows it when the campaign ends. The button's label ("Jogar de novo") is a fixed
+    /// Passive view of the end of the game panel. Leave it active in the scene, near the end of the HUD (only the
+    /// main menu comes after it: drawn over the screens, and its full-screen background takes every click): it hides
+    /// itself when the scene loads and the presenter shows it when the campaign ends. The button's label ("Jogar de novo") is a fixed
     /// scene text.
     /// </summary>
     [DisallowMultipleComponent]

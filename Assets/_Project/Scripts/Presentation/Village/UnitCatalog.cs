@@ -7,9 +7,9 @@ using TheFirstKing.Domain.Units;
 namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
-    /// Unit catalog made from troop assets.
+    /// Unit catalog made from troop assets: names for every screen, art for the battle board.
     /// </summary>
-    public sealed class UnitCatalog : IUnitCatalog
+    public sealed class UnitCatalog : IBattleUnitCatalog
     {
         private readonly UnitDefinitionSO[] _units;
 
@@ -37,6 +37,17 @@ namespace TheFirstKing.Presentation.Village
 
         public string GetDisplayName(IUnitDefinition unit)
         {
+            return Find(unit).DisplayName;
+        }
+
+        public UnitArt GetBattleArt(IUnitDefinition unit)
+        {
+            UnitDefinitionSO asset = Find(unit);
+            return new UnitArt(asset.BattleSprite, asset.BattleSpriteFacesLeft);
+        }
+
+        private UnitDefinitionSO Find(IUnitDefinition unit)
+        {
             if (unit == null)
             {
                 throw new ArgumentNullException(nameof(unit));
@@ -46,7 +57,7 @@ namespace TheFirstKing.Presentation.Village
             {
                 if (ReferenceEquals(candidate, unit))
                 {
-                    return candidate.DisplayName;
+                    return candidate;
                 }
             }
 

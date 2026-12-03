@@ -4,6 +4,7 @@ using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.Village;
+using UnityEngine;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
@@ -11,12 +12,20 @@ namespace TheFirstKing.Tests.EditMode.Presentation
     {
         private TestVillage _village;
         private FakeVillageBoardView _view;
+        private TestSprites _sprites;
 
         [SetUp]
         public void SetUp()
         {
             _village = new TestVillage();
             _view = new FakeVillageBoardView();
+            _sprites = new TestSprites();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _sprites.DestroyAll();
         }
 
         [Test]
@@ -93,6 +102,87 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void Constructor_BuildingWithoutArt_HasNoSpriteAndTheFullLabel()
+        {
+            _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
+
+            CreatePresenter();
+
+            Assert.That(_view.Markers[0].HasSprite, Is.False);
+            Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.Ready)));
+        }
+
+        [Test]
+        public void Constructor_BuildingWithArt_DrawsItsLevelSpriteWithTheLevelTag()
+        {
+            Sprite farmSprite = GiveFarmArt(withUnderConstructionSprite: true);
+            _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
+
+            CreatePresenter();
+
+            BuildingMarker marker = _view.Markers[0];
+            Assert.That(marker.Sprite, Is.SameAs(farmSprite));
+            Assert.That(marker.Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.Ready)));
+            Assert.That(marker.IsUnderWork, Is.False);
+        }
+
+        [Test]
+        public void BuildingPlaced_WithConstructionArt_DrawsTheConstructionSprite()
+        {
+            GiveFarmArt(withUnderConstructionSprite: true);
+            CreatePresenter();
+
+            _village.ConstructionService.TryPlace(_village.Farm, new GridPosition(3, 3));
+
+            BuildingMarker marker = _view.Markers[0];
+            Assert.That(marker.Sprite.name, Is.EqualTo("obra"));
+            Assert.That(marker.Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.UnderConstruction)));
+            Assert.That(marker.IsUnderWork, Is.True);
+        }
+
+        [Test]
+        public void BuildingPlaced_WithoutConstructionArt_KeepsThePlaceholderAndItsLabel()
+        {
+            GiveFarmArt(withUnderConstructionSprite: false);
+            CreatePresenter();
+
+            _village.ConstructionService.TryPlace(_village.Farm, new GridPosition(3, 3));
+
+            Assert.That(_view.Markers[0].HasSprite, Is.False);
+            Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.UnderConstruction)));
+        }
+
+        [Test]
+        public void UpgradeStarted_WithArt_KeepsTheCurrentLevelSpriteUnderWork()
+        {
+            Sprite farmSprite = GiveFarmArt(withUnderConstructionSprite: true);
+            Building farm = _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
+            CreatePresenter();
+
+            _village.ConstructionService.TryUpgrade(farm);
+
+            Assert.That(_view.Markers[0].Sprite, Is.SameAs(farmSprite));
+            Assert.That(_view.Markers[0].IsUnderWork, Is.True);
+            Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.Upgrading)));
+        }
+
+        [Test]
+        public void UpgradeCompleted_LevelWithoutItsOwnSprite_KeepsTheLevelOneSpriteWithTheNewLevel()
+        {
+            // Decision of Arte, bloco 1: only level 1 has art for now; level 2 shows it with "Nv 2" under it.
+            Sprite farmSprite = GiveFarmArt(withUnderConstructionSprite: true);
+            Building farm = _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
+            CreatePresenter();
+            _village.ConstructionService.TryUpgrade(farm);
+
+            farm.CompleteWork();
+
+            Assert.That(_view.Markers[0].Sprite, Is.SameAs(farmSprite));
+            Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingLevelTag(2, BuildingStatus.Ready)));
+            Assert.That(_view.Markers[0].IsUnderWork, Is.False);
+        }
+
+        [Test]
         public void Dispose_StopsDrawingNewAndChangedBuildings()
         {
             Building farm = _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
@@ -104,6 +194,15 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _village.ConstructionService.TryPlace(_village.Farm, new GridPosition(5, 5));
 
             Assert.That(_view.ShowBuildingCallCount, Is.EqualTo(callsBefore));
+        }
+
+        // The farm gets a level-1 sprite only (levels 2 and 3 empty) and, if asked, a construction sprite.
+        private Sprite GiveFarmArt(bool withUnderConstructionSprite)
+        {
+            Sprite levelOne = _sprites.Create("fazenda");
+            Sprite construction = withUnderConstructionSprite ? _sprites.Create("obra") : null;
+            _village.Catalog.WithArt(_village.Farm, new BuildingArt(new[] { levelOne, null, null }, construction));
+            return levelOne;
         }
 
         private VillageBoardPresenter CreatePresenter()

@@ -1,6 +1,7 @@
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Presentation.Village;
+using UnityEngine;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
@@ -17,11 +18,14 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public bool IsValid { get; private set; }
 
-        public void ShowGhost(GridPosition origin, Footprint footprint, bool isValid)
+        public Sprite Sprite { get; private set; }
+
+        public void ShowGhost(GridPosition origin, Footprint footprint, Sprite sprite, bool isValid)
         {
             IsVisible = true;
             Origin = origin;
             Footprint = footprint;
+            Sprite = sprite;
             IsValid = isValid;
         }
 

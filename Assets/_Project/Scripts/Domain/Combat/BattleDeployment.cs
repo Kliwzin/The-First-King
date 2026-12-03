@@ -63,7 +63,7 @@ namespace TheFirstKing.Domain.Combat
         }
 
         /// <summary>
-        /// Raised after a troop is deployed, moved or returned, and after the deployment is confirmed.
+        /// Raised after a troop is deployed, moved or returned (one or all), and after the deployment is confirmed.
         /// </summary>
         public event Action Changed;
 
@@ -210,6 +210,35 @@ namespace TheFirstKing.Domain.Combat
             IUnitDefinition unit = _attackers[index].Unit;
             _attackers.RemoveAt(index);
             _reserve.Add(unit, 1);
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Sends every deployed troop back to the reserve, e.g. when the player leaves the deploy without fighting.
+        /// Does nothing, and raises nothing, when no troop is deployed.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Thrown when the deployment was confirmed.</exception>
+        public void ReturnAllToReserve()
+        {
+            EnsureNotConfirmed();
+            if (_attackers.Count == 0)
+            {
+                return;
+            }
+
+            var deployed = new List<IUnitDefinition>(_attackers.Count);
+            foreach (UnitPlacement attacker in _attackers)
+            {
+                deployed.Add(attacker.Unit);
+            }
+
+            // Same order as ReturnToReserve: the tiles are free before the reserve reports the new counts.
+            _attackers.Clear();
+            foreach (UnitCount count in UnitCount.CountByKind(deployed))
+            {
+                _reserve.Add(count.Unit, count.Count);
+            }
+
             Changed?.Invoke();
         }
 

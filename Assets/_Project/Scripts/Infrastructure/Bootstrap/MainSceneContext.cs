@@ -25,8 +25,11 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Tooltip("The enemy growth countdown, under the day panel.")]
         [SerializeField] private TextView _enemyGrowthText;
 
-        [Tooltip("The end of the game panel: the last child of the HUD, so it covers everything.")]
+        [Tooltip("The end of the game panel, near the end of the HUD, so it covers the screens.")]
         [SerializeField] private GameOverView _gameOverView;
+
+        [Tooltip("The main menu panel: the last child of the HUD, so it covers everything when the game starts.")]
+        [SerializeField] private MainMenuView _mainMenuView;
 
         [Header("Screens")]
         [Tooltip("Switches between the map and the village. Sits on this same [MainScene] object.")]
@@ -55,6 +58,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         public ITextView EnemyGrowth => Require(_enemyGrowthText, nameof(_enemyGrowthText));
 
         public IGameOverView GameOver => Require(_gameOverView, nameof(_gameOverView));
+
+        public IMainMenuView MainMenu => Require(_mainMenuView, nameof(_mainMenuView));
 
         public IMainScreenView Screens => Require(_mainScreenView, nameof(_mainScreenView));
 

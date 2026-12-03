@@ -25,3 +25,5 @@ MonoBehaviour:
   _isStationary: 0
   _chargeDamagePercent: 100
   _damageModifiers: []
+  _battleSprite: {fileID: 21300000, guid: a882684e5529b1e4288a219175e1abfa, type: 3}
+  _battleSpriteFacesLeft: 1

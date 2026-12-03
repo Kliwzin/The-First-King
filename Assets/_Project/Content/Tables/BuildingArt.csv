@@ -1,0 +1,11 @@
+﻿# The First King — arte das construções na vila (Arte, bloco 1). Uma linha por construção com arte.
+# Asset = nome do asset em Content/Buildings. Level1, Level2, Level3 = imagem de cada nível, a partir de Assets/_Project/Art.
+# Nível vazio = o jogo mostra a imagem do nível de baixo, com "Nv X" embaixo. UnderConstruction = imagem de uma construção nova em obra (vazio = quadrado colorido "Em obra").
+# A imagem é desenhada no tamanho dela (64 px = 2×2 tiles; 96 px = 3×3), centrada na área da construção, nunca escalada.
+# Arte oficial da equipe: um quadro por construção, ainda sem níveis 2–3 nem obra.
+Asset;Level1;Level2;Level3;UnderConstruction
+Quartel;Village/quartel.png;;;
+Madeireira;Village/madeireiro.png;;;
+Pedreira;Village/mina_pedra.png;;;
+Fazenda;Village/fazenda.png;;;
+Mina;Village/mina_ouro.png;;;

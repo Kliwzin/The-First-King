@@ -71,6 +71,12 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Real seconds per battle tick at normal speed. The 2x speed halves it.")]
         [SerializeField, Min(0.01f)] private float _battleTickSeconds;
 
+        // The initial value is what an existing asset gets when it is opened: a single speed, so the speed button
+        // stays hidden until the GDD §4 speeds (1, 2) are typed in the Inspector.
+        [Tooltip("Speeds the speed button of a battle goes through, in order (1 = normal, 2 = twice as fast). " +
+                 "Element 0 is the speed of the first battle. With a single element, the button is hidden.")]
+        [SerializeField] private int[] _battleSpeeds = { 1 };
+
         // The initial values below are what an existing asset gets when it is opened: no growth at all
         // (0% and 0 times), so nothing changes until the doc 03 numbers are typed in the Inspector.
         [Header("Enemy growth")]
@@ -147,6 +153,12 @@ namespace TheFirstKing.Data.Definitions
         /// The domain counts ticks and never needs seconds, so this stays outside <see cref="IBattleSettings"/>.
         /// </summary>
         public float BattleTickSeconds => _battleTickSeconds;
+
+        /// <summary>
+        /// Speed multipliers of the battle (1x/2x — GDD §4), in the order the speed button goes through them.
+        /// Screen time, like <see cref="BattleTickSeconds"/>: outside <see cref="IBattleSettings"/>.
+        /// </summary>
+        public IReadOnlyList<int> BattleSpeeds => _battleSpeeds;
 
         /// <inheritdoc />
         public int EnemyGrowthIntervalDays => _enemyGrowthIntervalDays;

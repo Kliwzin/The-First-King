@@ -27,11 +27,15 @@ MonoBehaviour:
     - _type: 3
       _amount: 10
     _dailyTrainingCapacity: 0
+    _sprite: {fileID: 21300000, guid: b2dcd6669427fd946872efa0aa7fe5a2, type: 3}
   - _dailyProduction:
     - _type: 3
       _amount: 18
     _dailyTrainingCapacity: 0
+    _sprite: {fileID: 0}
   - _dailyProduction:
     - _type: 3
       _amount: 28
     _dailyTrainingCapacity: 0
+    _sprite: {fileID: 0}
+  _underConstructionSprite: {fileID: 0}

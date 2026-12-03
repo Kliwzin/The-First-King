@@ -385,6 +385,64 @@ namespace TheFirstKing.Tests.EditMode.Combat
         }
 
         [Test]
+        public void ReturnAllToReserve_SeveralTroops_GivesThemAllBackAndFreesTheTiles()
+        {
+            _deployment.TryDeploy(_archer, new GridPosition(0, 0));
+            _deployment.TryDeploy(_swordsman, new GridPosition(1, 0));
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 5));
+
+            _deployment.ReturnAllToReserve();
+
+            Assert.That(_deployment.Attackers, Is.Empty);
+            Assert.That(_reserve.GetCount(_swordsman), Is.EqualTo(4));
+            Assert.That(_reserve.GetCount(_archer), Is.EqualTo(2));
+            Assert.That(_deployment.CanDeployAt(new GridPosition(2, 5)), Is.True);
+            Assert.That(_deployment.CanConfirm, Is.False);
+        }
+
+        [Test]
+        public void ReturnAllToReserve_SeveralTroops_RaisesChangedOnce()
+        {
+            _deployment.TryDeploy(_archer, new GridPosition(0, 0));
+            _deployment.TryDeploy(_swordsman, new GridPosition(1, 0));
+            _changedCount = 0;
+
+            _deployment.ReturnAllToReserve();
+
+            Assert.That(_changedCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ReturnAllToReserve_SeveralTroops_TilesAreFreeWhenTheReserveReportsTheCounts()
+        {
+            _deployment.TryDeploy(_swordsman, new GridPosition(1, 0));
+            var attackersSeen = new List<int>();
+            _reserve.CountChanged += (unit, count) => attackersSeen.Add(_deployment.Attackers.Count);
+
+            _deployment.ReturnAllToReserve();
+
+            Assert.That(attackersSeen, Is.EqualTo(new[] { 0 }));
+        }
+
+        [Test]
+        public void ReturnAllToReserve_NoTroop_DoesNothing()
+        {
+            _deployment.ReturnAllToReserve();
+
+            Assert.That(_changedCount, Is.EqualTo(0));
+            Assert.That(_reserve.GetCount(_swordsman), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void ReturnAllToReserve_AfterConfirm_ThrowsInvalidOperationAndKeepsReserve()
+        {
+            ConfirmWithOneTroop();
+
+            Assert.Throws<InvalidOperationException>(() => _deployment.ReturnAllToReserve());
+            Assert.That(_reserve.GetCount(_swordsman), Is.EqualTo(3));
+        }
+
+        [Test]
         public void Confirm_AttackersAndDefenders_CreatesAttackersFirstInDeployOrder()
         {
             _deployment.TryDeploy(_archer, new GridPosition(0, 4));

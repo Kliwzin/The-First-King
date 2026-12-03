@@ -33,6 +33,11 @@ namespace TheFirstKing.Presentation.Common
             _button.interactable = interactable;
         }
 
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
+        }
+
         private void HandleButtonClicked()
         {
             Clicked?.Invoke();

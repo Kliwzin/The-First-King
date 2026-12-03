@@ -63,7 +63,11 @@ namespace TheFirstKing.Editor.Content
             return report.ToString().TrimEnd();
         }
 
-        private static CsvTable ReadTable(string fileName)
+        /// <summary>
+        /// Reads a table of <see cref="TablesFolder"/> as strict UTF-8 (also used by the art importer).
+        /// </summary>
+        /// <exception cref="FormatException">Thrown when the file is missing, is not UTF-8 or is not a valid table.</exception>
+        internal static CsvTable ReadTable(string fileName)
         {
             string path = $"{TablesFolder}/{fileName}";
             if (!File.Exists(path))

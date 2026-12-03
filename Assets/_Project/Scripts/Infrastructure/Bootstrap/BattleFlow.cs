@@ -17,8 +17,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 {
     /// <summary>
     /// One battle against a region, from the map and back (GDD §3): loads the Battle scene next to Main,
-    /// hides Main, connects the deploy, starts the battle on "Confirmar", and on "Continuar" disconnects
-    /// everything, closes the Battle scene and shows the map again.
+    /// hides Main, connects the deploy, starts the battle on "Confirmar", and on "Continuar" (or "Voltar" during
+    /// the deploy) disconnects everything, closes the Battle scene and shows the map again.
     /// </summary>
     /// <remarks>
     /// Part of the Composition Root: it knows the concrete classes of the battle. Everything created for
@@ -34,8 +34,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private readonly IReserve _reserve;
         private readonly BattleResultService _results;
         private readonly IReadOnlyEnemyGrowth _enemyGrowth;
+        private readonly BattleSpeed _speed;
         private readonly IUnitCatalog _playerUnits;
-        private readonly IUnitCatalog _battleUnits;
+        private readonly IBattleUnitCatalog _battleUnits;
         private readonly IRegionCatalog _regions;
         private readonly MainSceneContext _mainContext;
         private readonly MainNavigation _navigation;
@@ -44,16 +45,18 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
         /// <param name="coroutineHost">Runs the scene loading (the Composition Root, which lives as long as the game).</param>
         /// <param name="enemyGrowth">How strong the garrisons are today; read when each battle opens.</param>
+        /// <param name="speed">The speed chosen with the speed button, kept from one battle to the next.</param>
         /// <param name="playerUnits">The player's troops, in the order of the reserve list.</param>
-        /// <param name="battleUnits">Every troop that can stand on the grid: the player's and the garrisons'.</param>
+        /// <param name="battleUnits">Every troop that can stand on the grid: the player's and the garrisons', with their art.</param>
         public BattleFlow(
             MonoBehaviour coroutineHost,
             BalanceConfigSO config,
             IReserve reserve,
             BattleResultService results,
             IReadOnlyEnemyGrowth enemyGrowth,
+            BattleSpeed speed,
             IUnitCatalog playerUnits,
-            IUnitCatalog battleUnits,
+            IBattleUnitCatalog battleUnits,
             IRegionCatalog regions,
             MainSceneContext mainContext,
             MainNavigation navigation)
@@ -63,6 +66,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _reserve = reserve ?? throw new ArgumentNullException(nameof(reserve));
             _results = results ?? throw new ArgumentNullException(nameof(results));
             _enemyGrowth = enemyGrowth ?? throw new ArgumentNullException(nameof(enemyGrowth));
+            _speed = speed ?? throw new ArgumentNullException(nameof(speed));
             _playerUnits = playerUnits ?? throw new ArgumentNullException(nameof(playerUnits));
             _battleUnits = battleUnits ?? throw new ArgumentNullException(nameof(battleUnits));
             _regions = regions ?? throw new ArgumentNullException(nameof(regions));
@@ -128,6 +132,11 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
             // The presenter is disposed with this battle, so the lambda never outlives it.
             confirmPresenter.Confirmed += units => StartBattle(context, region, units);
+
+            // "Voltar": the troops go back to the reserve and nothing else is applied (no result, no conquest).
+            var cancelPresenter = new CancelDeployPresenter(deployment, context.BackButton);
+            _battleDisposables.Add(cancelPresenter);
+            cancelPresenter.Cancelled += Close;
         }
 
         private void StartBattle(BattleSceneContext context, IRegionDefinition region, IReadOnlyList<BattleUnit> units)
@@ -135,7 +144,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             var simulation = new BattleSimulation(_config, units);
             var playback = new BattlePlayback(simulation, _config.BattleTickSeconds);
 
-            // Subscribed before the runner starts, so no tick is ever missed.
+            // Subscribed before the runner starts, so no tick is ever missed; the speed is set before the first tick.
+            _battleDisposables.Add(new BattleSpeedPresenter(_speed, playback, context.Speed));
             _battleDisposables.Add(new BattleReplayPresenter(units, playback, context.Replay));
             var resultPresenter = new BattleResultPresenter(region, playback, _results, _regions, _battleUnits, context.Result);
             _battleDisposables.Add(resultPresenter);
@@ -146,7 +156,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
         private void Close()
         {
-            // "Continuar" may be clicked twice before the scene is gone.
+            // "Continuar" or "Voltar" may be clicked twice before the scene is gone.
             if (_isClosing)
             {
                 return;

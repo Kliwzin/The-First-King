@@ -11,6 +11,7 @@ using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Domain.Village;
+using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Game;
 using TheFirstKing.Presentation.HUD;
 using TheFirstKing.Presentation.Map;
@@ -24,7 +25,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
     /// Composition Root. Builds the domain services from the balance config, sets up the
     /// starting village, army and map, the rules of the campaign (rewards, enemy growth, end of the game),
     /// loads the Main scene next to Bootstrap and connects its views to presenters.
-    /// Each battle is opened and closed by a <see cref="BattleFlow"/> made here.
+    /// Each battle is opened and closed by a <see cref="BattleFlow"/> made here. The game starts on the main menu.
     /// Together with it, the only place that knows the concrete implementations.
     /// </summary>
     [DisallowMultipleComponent]
@@ -56,12 +57,13 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private IUnitCatalog _unitCatalog;
         private ConquestService _conquest;
         private IRegionCatalog _regionCatalog;
-        private IUnitCatalog _battleUnitCatalog;
+        private IBattleUnitCatalog _battleUnitCatalog;
         private BattleResultService _battleResults;
         private EnemyGrowthPhase _enemyGrowth;
         private GameSession _session;
         private MapSelection _mapSelection;
         private MainNavigation _navigation;
+        private BattleSpeed _battleSpeed;
 
         private IEnumerator Start()
         {
@@ -257,6 +259,15 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _regionCatalog = new RegionCatalog(_regions);
             _mapSelection = new MapSelection();
             _navigation = new MainNavigation();
+
+            try
+            {
+                _battleSpeed = new BattleSpeed(config.BattleSpeeds);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidOperationException($"{config.name}: invalid Battle Speeds. {exception.Message}", exception);
+            }
         }
 
         private void BindMainScene(MainSceneContext context)
@@ -266,16 +277,16 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new EnemyGrowthPresenter(_calendar, _enemyGrowth, context.EnemyGrowth));
 
             _disposables.Add(new VillageBoardPresenter(_villageGrid, _buildingRegistry, _buildingCatalog, context.VillageBoard));
-            _disposables.Add(new VillagePointerPresenter(_constructionService, _buildingRegistry, _villageSelection, context.VillagePointer, context.PlacementGhost));
+            _disposables.Add(new VillagePointerPresenter(_constructionService, _buildingRegistry, _buildingCatalog, _villageSelection, context.VillagePointer, context.PlacementGhost));
             _disposables.Add(new BuildMenuPresenter(_buildingCatalog, _constructionService, _wallet, _buildingRegistry, _villageSelection, context.BuildMenu));
             _disposables.Add(new BuildingPanelPresenter(_villageSelection, _constructionService, _wallet, _buildingCatalog, context.BuildingPanel));
             _disposables.Add(new TrainingPanelPresenter(_villageSelection, _trainingService, _wallet, _trainingQueue, _reserve, _unitCatalog, context.TrainingPanel, context.TrainingOptions));
 
             _disposables.Add(new RegionMapPresenter(_conquest, _regionCatalog, _balanceConfig.StartingRegion, _mapSelection, _navigation, context.RegionMap));
-            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _enemyGrowth, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
+            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _enemyGrowth, _battleSpeed, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
             _disposables.Add(battleFlow);
 
-            var regionPanelPresenter = new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _reserve, _unitCatalog, context.RegionPanel);
+            var regionPanelPresenter = new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _enemyGrowth, _reserve, _unitCatalog, context.RegionPanel);
             _disposables.Add(regionPanelPresenter);
 
             // The presenter is disposed with this installer, so the subscription never outlives it.
@@ -287,6 +298,13 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // Disposed with this installer, so the subscription never outlives it.
             gameOverPresenter.PlayAgainRequested += StartNewCampaign;
 
+            // The game starts on the menu (GDD §4). A browser tab cannot be closed by the game, so no "Sair" on the web.
+            var mainMenuPresenter = new MainMenuPresenter(context.MainMenu, Application.platform != RuntimePlatform.WebGLPlayer);
+            _disposables.Add(mainMenuPresenter);
+
+            // Disposed with this installer, so the subscription never outlives it.
+            mainMenuPresenter.QuitRequested += QuitGame;
+
             // Last: every view of both screens has already been drawn while the whole scene was active.
             _disposables.Add(new MainScreenPresenter(_navigation, _villageSelection, _mapSelection, context.Screens, context.MapButton));
         }
@@ -294,8 +312,19 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private void StartNewCampaign()
         {
             // Loading the Bootstrap scene alone unloads Main (and Battle, if open) and destroys this installer, which
-            // disposes everything; the new installer builds a new campaign from the assets. No state is static (doc 02 §7).
+            // disposes everything; the new installer builds a new campaign from the assets, on the main menu again.
+            // No state is static (doc 02 §7).
             SceneManager.LoadScene(gameObject.scene.buildIndex);
+        }
+
+        private static void QuitGame()
+        {
+#if UNITY_EDITOR
+            // Application.Quit is ignored in the editor: leaving Play Mode lets the button be tested there.
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
     }
 }

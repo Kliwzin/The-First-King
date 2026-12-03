@@ -4,7 +4,7 @@ using TheFirstKing.Presentation.Common;
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
     /// <summary>
-    /// Hand-written fake: records whether the button is enabled and lets the test click it.
+    /// Hand-written fake: records whether the button is enabled and visible and lets the test click it.
     /// </summary>
     internal sealed class FakeActionButtonView : IActionButtonView
     {
@@ -12,9 +12,17 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public bool IsInteractable { get; private set; }
 
+        // A button in a scene starts visible.
+        public bool IsVisible { get; private set; } = true;
+
         public void SetInteractable(bool interactable)
         {
             IsInteractable = interactable;
+        }
+
+        public void SetVisible(bool visible)
+        {
+            IsVisible = visible;
         }
 
         public void Click()

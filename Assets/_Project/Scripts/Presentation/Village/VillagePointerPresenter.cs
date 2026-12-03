@@ -7,13 +7,14 @@ namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
     /// Turns pointer input on the village grid into actions. While a building is being placed,
-    /// the ghost follows the pointer and a click builds it; otherwise a click selects the
+    /// the ghost (with the building's picture) follows the pointer and a click builds it; otherwise a click selects the
     /// building under the pointer. Right click or ESC cancels.
     /// </summary>
     public sealed class VillagePointerPresenter : IDisposable
     {
         private readonly ConstructionService _constructionService;
         private readonly IReadOnlyBuildingRegistry _registry;
+        private readonly IBuildingCatalog _catalog;
         private readonly VillageSelection _selection;
         private readonly IVillagePointer _pointer;
         private readonly IPlacementGhostView _ghost;
@@ -25,12 +26,14 @@ namespace TheFirstKing.Presentation.Village
         public VillagePointerPresenter(
             ConstructionService constructionService,
             IReadOnlyBuildingRegistry registry,
+            IBuildingCatalog catalog,
             VillageSelection selection,
             IVillagePointer pointer,
             IPlacementGhostView ghost)
         {
             _constructionService = constructionService ?? throw new ArgumentNullException(nameof(constructionService));
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _selection = selection ?? throw new ArgumentNullException(nameof(selection));
             _pointer = pointer ?? throw new ArgumentNullException(nameof(pointer));
             _ghost = ghost ?? throw new ArgumentNullException(nameof(ghost));
@@ -130,7 +133,7 @@ namespace TheFirstKing.Presentation.Village
             IBuildingDefinition definition = _selection.PlacingDefinition;
             GridPosition origin = GetOriginUnderPointer(_hoveredCell, definition.Footprint);
             bool isValid = _constructionService.ValidatePlacement(definition, origin) == PlacementStatus.Valid;
-            _ghost.ShowGhost(origin, definition.Footprint, isValid);
+            _ghost.ShowGhost(origin, definition.Footprint, _catalog.GetArt(definition).GhostSprite, isValid);
         }
     }
 }

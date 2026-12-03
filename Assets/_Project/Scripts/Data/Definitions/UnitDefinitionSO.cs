@@ -59,7 +59,22 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Extra damage against some classes (doc 03). At most one row per class; leave empty when there is none.")]
         [SerializeField] private DamageModifierEntry[] _damageModifiers = Array.Empty<DamageModifierEntry>();
 
+        // Filled by The First King → Art → Import Art Tables (Content/Tables/UnitArt.csv).
+        // Empty = the battle board keeps drawing the placeholder square for this troop.
+        [Header("Art")]
+        [Tooltip("Standing sprite on the battle grid, pivot at the feet. Empty = placeholder square.")]
+        [SerializeField] private Sprite _battleSprite;
+
+        [Tooltip("The drawing looks to the left. The board flips it so the player's troops face right and the Moors face left.")]
+        [SerializeField] private bool _battleSpriteFacesLeft;
+
         public string DisplayName => _displayName;
+
+        /// <summary>The standing sprite on the battle grid; may be empty (placeholder).</summary>
+        public Sprite BattleSprite => _battleSprite;
+
+        /// <summary><c>true</c> when <see cref="BattleSprite"/> is drawn looking to the left.</summary>
+        public bool BattleSpriteFacesLeft => _battleSpriteFacesLeft;
 
         /// <inheritdoc />
         public ResourceCost TrainingCost => new ResourceCost(ResourceAmountEntry.ToDomain(_trainingCost));

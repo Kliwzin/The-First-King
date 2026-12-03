@@ -4,6 +4,7 @@ using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Domain.Economy;
 using TheFirstKing.Presentation.Village;
+using UnityEngine;
 
 namespace TheFirstKing.Tests.EditMode.Presentation
 {
@@ -14,25 +15,34 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         private FakeVillagePointer _pointer;
         private FakePlacementGhostView _ghost;
         private VillagePointerPresenter _presenter;
+        private TestSprites _sprites;
 
         [SetUp]
         public void SetUp()
         {
+            _sprites = new TestSprites();
             _village = new TestVillage();
             _selection = new VillageSelection();
             _pointer = new FakeVillagePointer();
             _ghost = new FakePlacementGhostView();
-            _presenter = new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _selection, _pointer, _ghost);
+            _presenter = new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _village.Catalog, _selection, _pointer, _ghost);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _sprites.DestroyAll();
         }
 
         [Test]
         public void Constructor_NullArgument_ThrowsArgumentNull()
         {
-            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(null, _village.Registry, _selection, _pointer, _ghost));
-            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, null, _selection, _pointer, _ghost));
-            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, null, _pointer, _ghost));
-            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _selection, null, _ghost));
-            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _selection, _pointer, null));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(null, _village.Registry, _village.Catalog, _selection, _pointer, _ghost));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, null, _village.Catalog, _selection, _pointer, _ghost));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, null, _selection, _pointer, _ghost));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _village.Catalog, null, _pointer, _ghost));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _village.Catalog, _selection, null, _ghost));
+            Assert.Throws<ArgumentNullException>(() => new VillagePointerPresenter(_village.ConstructionService, _village.Registry, _village.Catalog, _selection, _pointer, null));
         }
 
         [TestCase(2, 2, 5, 4, 5, 4)]
@@ -170,6 +180,29 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             Assert.That(_selection.IsPlacing, Is.False);
             Assert.That(_ghost.IsVisible, Is.False);
+        }
+
+        [Test]
+        public void Hover_PlacingBuildingWithoutArt_ShowsGhostWithoutSprite()
+        {
+            _selection.StartPlacing(_village.Farm);
+
+            _pointer.Hover(1, 1);
+
+            Assert.That(_ghost.Sprite, Is.Null);
+        }
+
+        [Test]
+        public void Hover_PlacingBuildingWithArt_ShowsGhostWithTheLevelOneSprite()
+        {
+            Sprite levelOne = _sprites.Create("fazenda");
+            _village.Catalog.WithArt(_village.Farm, new BuildingArt(new[] { levelOne, _sprites.Create("fazenda_nv2") }, _sprites.Create("obra")));
+            _selection.StartPlacing(_village.Farm);
+
+            _pointer.Hover(1, 1);
+
+            Assert.That(_ghost.Sprite, Is.SameAs(levelOne));
+            Assert.That(_ghost.IsValid, Is.True);
         }
 
         [Test]

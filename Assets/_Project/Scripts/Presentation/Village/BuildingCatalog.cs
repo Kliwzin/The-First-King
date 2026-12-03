@@ -46,6 +46,12 @@ namespace TheFirstKing.Presentation.Village
             return Find(definition).PlaceholderColor;
         }
 
+        public BuildingArt GetArt(IBuildingDefinition definition)
+        {
+            BuildingDefinitionSO asset = Find(definition);
+            return new BuildingArt(asset.LevelSprites, asset.UnderConstructionSprite);
+        }
+
         private BuildingDefinitionSO Find(IBuildingDefinition definition)
         {
             if (definition == null)

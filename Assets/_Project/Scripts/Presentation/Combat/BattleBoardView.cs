@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheFirstKing.Data.Art;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Presentation.Common;
@@ -10,9 +11,10 @@ using UnityEngine.EventSystems;
 namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
-    /// Passive view of the battle grid, drawn with placeholder squares until the art arrives:
-    /// tiles tinted by deploy zone and one square with a short label per troop, colored by side.
-    /// During the battle the squares slide between tiles, flash when hit, show a health bar and vanish
+    /// Passive view of the battle grid. Each troop is drawn with its sprite, standing on its feet at the bottom of the
+    /// tile, or, while it has no art, with a placeholder square of its side's colour and a short label. The zones are
+    /// drawn with the ground sprites of the <see cref="BattleBoardArtSO"/>, or tinted by zone while a slot is empty.
+    /// During the battle the troops slide between tiles, flash when hit, show a health bar and vanish
     /// when they die. The GameObject's position is the bottom-left corner of the grid.
     /// </summary>
     /// <remarks>
@@ -26,7 +28,9 @@ namespace TheFirstKing.Presentation.Combat
     public sealed class BattleBoardView : MonoBehaviour, IBattleBoardView, IBattleBoardPointer, IBattleReplayView,
         IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
-        // Drawing order inside the board: tiles at the back, troops, their labels, and the drop highlight on top.
+        // Drawing order inside the board: zone ground at the back, the tiles (or the faint checker over the ground),
+        // troops, their labels and health bars, and the drop highlight on top.
+        private const int ZoneGroundSortingOrder = -1;
         private const int TileSortingOrder = 0;
         private const int UnitSortingOrder = 1;
         private const int LabelSortingOrder = 2;
@@ -65,6 +69,16 @@ namespace TheFirstKing.Presentation.Combat
         [Tooltip("Highlight of a tile where a dragged troop cannot land.")]
         [SerializeField] private Color _invalidDropColor = new Color(0.95f, 0.20f, 0.20f, 0.45f);
 
+        [Header("Art")]
+        [Tooltip("Ground sprites of the zones. Empty (or an empty slot) = the placeholder colours above.")]
+        [SerializeField] private BattleBoardArtSO _art;
+
+        [Tooltip("Darkness of every other tile over the ground art, to keep the grid readable (0 = no checker).")]
+        [SerializeField, Range(0f, 1f)] private float _artCheckerAlpha = 0.1f;
+
+        [Tooltip("Tint of a troop sprite when it is hit. White does not show on a sprite (it multiplies the colours).")]
+        [SerializeField] private Color _spriteHitFlashColor = new Color(1f, 0.45f, 0.45f);
+
         [Header("Battle animation")]
         [Tooltip("How fast a troop slides to its next tile, in world units per second (4 = a quarter second per tile).")]
         [SerializeField, Min(0.1f)] private float _moveSpeed = 4f;
@@ -80,11 +94,15 @@ namespace TheFirstKing.Presentation.Combat
         [SerializeField] private Color _healthBarColor = new Color(0.30f, 0.90f, 0.35f);
 
         private readonly Dictionary<GridPosition, SpriteRenderer> _tiles = new Dictionary<GridPosition, SpriteRenderer>();
+        private readonly Dictionary<BattleTileKind, SpriteRenderer> _zoneGrounds = new Dictionary<BattleTileKind, SpriteRenderer>();
+        private readonly Dictionary<BattleTileKind, (GridPosition Min, GridPosition Max)> _zoneBounds =
+            new Dictionary<BattleTileKind, (GridPosition Min, GridPosition Max)>();
         // One entry per troop marker, by index (parallel lists).
         private readonly List<SpriteRenderer> _unitBodies = new List<SpriteRenderer>();
         private readonly List<TextMeshPro> _unitLabels = new List<TextMeshPro>();
         private readonly List<SpriteRenderer> _healthBars = new List<SpriteRenderer>();
         private readonly List<Color> _unitColors = new List<Color>();
+        private readonly List<bool> _unitHasSprite = new List<bool>();
         private readonly List<Vector3> _currentCorners = new List<Vector3>();
         private readonly List<Vector3> _targetCorners = new List<Vector3>();
         private readonly List<float> _flashSecondsLeft = new List<float>();
@@ -144,7 +162,16 @@ namespace TheFirstKing.Presentation.Combat
                 _tiles.Add(cell, tile);
             }
 
-            tile.color = GetTileColor(cell, kind);
+            Sprite ground = GetGroundSprite(kind);
+            if (ground == null)
+            {
+                tile.color = GetTileColor(cell, kind);
+                return;
+            }
+
+            // The ground art is drawn once per zone; the tile itself only darkens every other cell a little.
+            tile.color = (cell.X + cell.Y) % 2 != 0 ? new Color(0f, 0f, 0f, _artCheckerAlpha) : Color.clear;
+            ShowZoneGround(kind, cell, ground);
         }
 
         public void ShowUnits(IReadOnlyList<UnitMarker> units)
@@ -175,7 +202,7 @@ namespace TheFirstKing.Presentation.Combat
         public void ShowHit(int index, float healthFraction)
         {
             _flashSecondsLeft[index] = _hitFlashSeconds;
-            _unitBodies[index].color = _hitFlashColor;
+            _unitBodies[index].color = _unitHasSprite[index] ? _spriteHitFlashColor : _hitFlashColor;
 
             SpriteRenderer bar = _healthBars[index];
             float fullWidth = _cellSize - (2f * _unitInset);
@@ -294,6 +321,7 @@ namespace TheFirstKing.Presentation.Combat
             _healthBars.Add(bar);
 
             _unitColors.Add(Color.white);
+            _unitHasSprite.Add(false);
             _currentCorners.Add(Vector3.zero);
             _targetCorners.Add(Vector3.zero);
             _flashSecondsLeft.Add(0f);
@@ -307,18 +335,32 @@ namespace TheFirstKing.Presentation.Combat
             _targetCorners[index] = corner;
             _flashSecondsLeft[index] = 0f;
 
-            float size = _cellSize - (2f * _unitInset);
-            Color color = marker.Side == BattleSide.Attacker ? _attackerUnitColor : _defenderUnitColor;
-            _unitColors[index] = color;
-
+            // The same objects serve a troop with art and one without (markers are reused by index).
             SpriteRenderer body = _unitBodies[index];
-            body.transform.localScale = new Vector3(size, size, 1f);
-            body.color = color;
-            body.enabled = true;
-
             TextMeshPro label = _unitLabels[index];
-            label.text = marker.Label;
-            label.enabled = true;
+            _unitHasSprite[index] = marker.HasSprite;
+            if (marker.HasSprite)
+            {
+                // Native size (32 px at 32 PPU = one tile), untinted; the drawing itself tells the sides apart.
+                body.sprite = marker.Sprite;
+                body.flipX = marker.FlipX;
+                body.transform.localScale = Vector3.one;
+                _unitColors[index] = Color.white;
+                label.enabled = false;
+            }
+            else
+            {
+                float size = _cellSize - (2f * _unitInset);
+                body.sprite = _squareSprite;
+                body.flipX = false;
+                body.transform.localScale = new Vector3(size, size, 1f);
+                _unitColors[index] = marker.Side == BattleSide.Attacker ? _attackerUnitColor : _defenderUnitColor;
+                label.text = marker.Label;
+                label.enabled = true;
+            }
+
+            body.color = _unitColors[index];
+            body.enabled = true;
 
             // The health bar appears with the first hit, so the deploy stays clean.
             _healthBars[index].enabled = false;
@@ -329,11 +371,56 @@ namespace TheFirstKing.Presentation.Combat
         private void PlaceMarker(int index)
         {
             Vector3 corner = _currentCorners[index];
-            _unitBodies[index].transform.position = corner + new Vector3(_unitInset, _unitInset, 0f);
+
+            // A sprite stands on its pivot (its feet) at the middle of the tile's bottom edge;
+            // the placeholder square starts at its corner, inside the margin.
+            _unitBodies[index].transform.position = _unitHasSprite[index]
+                ? corner + new Vector3(_cellSize / 2f, 0f, 0f)
+                : corner + new Vector3(_unitInset, _unitInset, 0f);
             _unitLabels[index].transform.position = corner + new Vector3(_cellSize / 2f, _cellSize / 2f, 0f);
 
             // The bar lies along the bottom edge of the square.
             _healthBars[index].transform.position = corner + new Vector3(_unitInset, _unitInset, 0f);
+        }
+
+        private Sprite GetGroundSprite(BattleTileKind kind)
+        {
+            if (_art == null)
+            {
+                return null;
+            }
+
+            switch (kind)
+            {
+                case BattleTileKind.AttackerZone:
+                    return _art.AttackerZoneTile;
+                case BattleTileKind.DefenderZone:
+                    return _art.DefenderZoneTile;
+                default:
+                    return _art.FieldTile;
+            }
+        }
+
+        private void ShowZoneGround(BattleTileKind kind, GridPosition cell, Sprite ground)
+        {
+            // The zone's rectangle grows with each of its tiles; one tiled sprite covers it, so the art repeats
+            // seamlessly whatever its size (a 32 px tile or a bigger piece).
+            (GridPosition Min, GridPosition Max) bounds = _zoneBounds.TryGetValue(kind, out var known)
+                ? (new GridPosition(Math.Min(known.Min.X, cell.X), Math.Min(known.Min.Y, cell.Y)),
+                   new GridPosition(Math.Max(known.Max.X, cell.X), Math.Max(known.Max.Y, cell.Y)))
+                : (cell, cell);
+            _zoneBounds[kind] = bounds;
+
+            if (!_zoneGrounds.TryGetValue(kind, out SpriteRenderer renderer))
+            {
+                renderer = CreateSquare($"Ground {kind}", ZoneGroundSortingOrder);
+                _zoneGrounds.Add(kind, renderer);
+            }
+
+            var size = new Vector2(
+                (bounds.Max.X - bounds.Min.X + 1) * _cellSize,
+                (bounds.Max.Y - bounds.Min.Y + 1) * _cellSize);
+            TiledSprite.Cover(renderer, ground, Layout.CellToWorld(bounds.Min), size);
         }
 
         private Color GetTileColor(GridPosition cell, BattleTileKind kind)

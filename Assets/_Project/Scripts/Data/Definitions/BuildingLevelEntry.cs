@@ -9,6 +9,7 @@ namespace TheFirstKing.Data.Definitions
     /// <summary>
     /// What a building gives at one of its levels (doc 03): daily production and
     /// daily training capacity. A building that does not train keeps the capacity at 0 (T37).
+    /// Each level also has its sprite for the village grid.
     /// </summary>
     [Serializable]
     public struct BuildingLevelEntry
@@ -19,8 +20,15 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Troops trained per day at this level. 0 for a building that does not train.")]
         [SerializeField, Min(0)] private int _dailyTrainingCapacity;
 
+        // Filled by The First King → Art → Import Art Tables (Content/Tables/BuildingArt.csv).
+        [Tooltip("Sprite of the building at this level. Empty = the sprite of the level below (or the placeholder).")]
+        [SerializeField] private Sprite _sprite;
+
         public IReadOnlyList<ResourceAmount> DailyProduction => ResourceAmountEntry.ToDomain(_dailyProduction);
 
         public int DailyTrainingCapacity => _dailyTrainingCapacity;
+
+        /// <summary>The sprite of this level; may be empty.</summary>
+        public Sprite Sprite => _sprite;
     }
 }

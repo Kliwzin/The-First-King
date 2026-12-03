@@ -21,8 +21,14 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
         [SerializeField] private ActionButtonView _confirmButton;
 
+        [Tooltip("\"Voltar\": gives the deployed troops back and returns to the map without fighting.")]
+        [SerializeField] private ActionButtonView _backButton;
+
         [Header("Battle")]
         [SerializeField] private BattleRunner _runner;
+
+        [Tooltip("The speed button (1x/2x), shown while the battle plays.")]
+        [SerializeField] private BattleSpeedView _speedView;
 
         [Tooltip("The result panel (ResultPanel), shown when the battle ends.")]
         [SerializeField] private BattleResultView _resultView;
@@ -37,9 +43,13 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
         public IActionButtonView ConfirmButton => Require(_confirmButton, nameof(_confirmButton));
 
+        public IActionButtonView BackButton => Require(_backButton, nameof(_backButton));
+
         public IBattleReplayView Replay => Require(_boardView, nameof(_boardView));
 
         public BattleRunner Runner => Require(_runner, nameof(_runner));
+
+        public IBattleSpeedView Speed => Require(_speedView, nameof(_speedView));
 
         public IBattleResultView Result => Require(_resultView, nameof(_resultView));
 

@@ -25,7 +25,11 @@ MonoBehaviour:
   _levels:
   - _dailyProduction: []
     _dailyTrainingCapacity: 3
+    _sprite: {fileID: 21300000, guid: f179ffb8ca3d64041862294368c7f969, type: 3}
   - _dailyProduction: []
     _dailyTrainingCapacity: 5
+    _sprite: {fileID: 0}
   - _dailyProduction: []
     _dailyTrainingCapacity: 8
+    _sprite: {fileID: 0}
+  _underConstructionSprite: {fileID: 0}

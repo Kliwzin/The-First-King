@@ -4,10 +4,12 @@ using NUnit.Framework;
 using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Common;
+using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.Map;
 using TheFirstKing.Tests.EditMode.Combat;
+using TheFirstKing.Tests.EditMode.Game;
 using TheFirstKing.Tests.EditMode.Map;
 using TheFirstKing.Tests.EditMode.Units;
 
@@ -26,6 +28,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         private FakeUnitDefinition _moorishArcher;
         private FakeUnitCatalog _garrisonUnits;
         private FakeUnitCatalog _playerUnits;
+        private EnemyGrowthPhase _enemyGrowth;
         private Reserve _reserve;
         private FakeRegionPanelView _view;
         private RegionPanelPresenter _presenter;
@@ -51,11 +54,14 @@ namespace TheFirstKing.Tests.EditMode.Presentation
                 new UnitPlacement(_moorishArcher, new GridPosition(9, 2)),
                 new UnitPlacement(_infantryman, new GridPosition(7, 3)));
 
+            // Doc 03: +10% every 10 days, at most 5 times; the campaign starts at the base strength.
+            _enemyGrowth = new EnemyGrowthPhase(new FakeEnemyGrowthSettings());
+
             _reserve = new Reserve();
             _reserve.Add(_swordsman, 4);
             _view = new FakeRegionPanelView();
 
-            _presenter = new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _reserve, _playerUnits, _view);
+            _presenter = new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _enemyGrowth, _reserve, _playerUnits, _view);
             _attacks = new List<IRegionDefinition>();
             _presenter.AttackRequested += region => _attacks.Add(region);
         }
@@ -69,13 +75,14 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         [Test]
         public void Constructor_NullArgument_ThrowsArgumentNull()
         {
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(null, _conquest, _regions, _garrisonUnits, _reserve, _playerUnits, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, null, _regions, _garrisonUnits, _reserve, _playerUnits, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, null, _garrisonUnits, _reserve, _playerUnits, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, null, _reserve, _playerUnits, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, null, _playerUnits, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _reserve, null, _view));
-            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _reserve, _playerUnits, null));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(null, _conquest, _regions, _garrisonUnits, _enemyGrowth, _reserve, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, null, _regions, _garrisonUnits, _enemyGrowth, _reserve, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, null, _garrisonUnits, _enemyGrowth, _reserve, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, null, _enemyGrowth, _reserve, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, null, _reserve, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _enemyGrowth, null, _playerUnits, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _enemyGrowth, _reserve, null, _view));
+            Assert.Throws<ArgumentNullException>(() => new RegionPanelPresenter(_selection, _conquest, _regions, _garrisonUnits, _enemyGrowth, _reserve, _playerUnits, null));
         }
 
         [Test]
@@ -95,6 +102,29 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             Assert.That(_view.Details, Is.EqualTo(UiText.Lines(new[] { garrison, UiText.RegionReward(PortoReward) })));
             Assert.That(_view.IsAttackVisible, Is.True);
             Assert.That(_view.IsAttackInteractable, Is.True);
+        }
+
+        [Test]
+        public void SelectAttackableRegion_EnemiesGrew_ShowsTheStrengthOfTheDayInTheGarrison()
+        {
+            // Day 21: two growths, +20%.
+            _enemyGrowth.OnDayAdvanced(21);
+
+            _selection.Select(_map.Porto);
+
+            string garrison = UiText.Garrison(new[] { UiText.UnitCount("Infante", 2), UiText.UnitCount("Arqueiro", 1) }, 120);
+            Assert.That(_view.Details, Is.EqualTo(UiText.Lines(new[] { garrison, UiText.RegionReward(PortoReward) })));
+        }
+
+        [Test]
+        public void EnemiesGrowWhileOpen_UpdatesTheStrengthOfTheGarrison()
+        {
+            _selection.Select(_map.Porto);
+
+            _enemyGrowth.OnDayAdvanced(11);
+
+            string garrison = UiText.Garrison(new[] { UiText.UnitCount("Infante", 2), UiText.UnitCount("Arqueiro", 1) }, 110);
+            Assert.That(_view.Details, Does.StartWith(garrison));
         }
 
         [Test]
@@ -203,6 +233,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _presenter.Dispose();
 
             _selection.Select(_map.Porto);
+            _enemyGrowth.OnDayAdvanced(11);
             _view.ClickAttack();
 
             Assert.That(_view.IsVisible, Is.False);

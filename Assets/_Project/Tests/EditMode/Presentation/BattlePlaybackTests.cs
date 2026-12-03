@@ -124,6 +124,74 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void SpeedMultiplier_NewPlayback_IsNormal()
+        {
+            Assert.That(_playback.SpeedMultiplier, Is.EqualTo(BattlePlayback.NormalSpeed));
+            Assert.That(_playback.TickIntervalSeconds, Is.EqualTo(TickSeconds));
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void SetSpeedMultiplier_BelowNormal_ThrowsArgumentOutOfRange(int multiplier)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => _playback.SetSpeedMultiplier(multiplier));
+        }
+
+        [Test]
+        public void SetSpeedMultiplier_Double_HalvesTheInterval()
+        {
+            _playback.SetSpeedMultiplier(2);
+
+            Assert.That(_playback.SpeedMultiplier, Is.EqualTo(2));
+            Assert.That(_playback.TickIntervalSeconds, Is.EqualTo(TickSeconds / 2));
+        }
+
+        [Test]
+        public void Advance_DoubleSpeed_RunsATickEveryHalfInterval()
+        {
+            _playback.SetSpeedMultiplier(2);
+
+            _playback.Advance(TickSeconds);
+
+            Assert.That(_ticks.Count, Is.EqualTo(2));
+            Assert.That(_simulation.TicksElapsed, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Advance_DoubleSpeed_LessThanHalfAnInterval_RunsNoTick()
+        {
+            _playback.SetSpeedMultiplier(2);
+
+            _playback.Advance(0.2f);
+
+            Assert.That(_ticks, Is.Empty);
+        }
+
+        [Test]
+        public void SetSpeedMultiplier_HalfwayThroughATick_KeepsTheProgressOfThatTick()
+        {
+            // Half a tick at 1x (0.25 of 0.5 s) is half a tick at 2x (0.125 of 0.25 s).
+            _playback.Advance(0.25f);
+
+            _playback.SetSpeedMultiplier(2);
+            _playback.Advance(0.125f);
+
+            Assert.That(_ticks.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SetSpeedMultiplier_BackToNormal_RunsAtTheNormalIntervalAgain()
+        {
+            _playback.SetSpeedMultiplier(2);
+            _playback.SetSpeedMultiplier(BattlePlayback.NormalSpeed);
+
+            _playback.Advance(0.4f);
+
+            Assert.That(_ticks, Is.Empty);
+            Assert.That(_playback.TickIntervalSeconds, Is.EqualTo(TickSeconds));
+        }
+
+        [Test]
         public void IsFinished_BattleInProgress_IsFalse()
         {
             _playback.Advance(TickSeconds);
