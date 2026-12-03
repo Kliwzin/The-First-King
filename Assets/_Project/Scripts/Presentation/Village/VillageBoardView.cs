@@ -13,8 +13,8 @@ namespace TheFirstKing.Presentation.Village
 {
     /// <summary>
     /// Passive view of the village grid: the ground (the <see cref="VillageBoardArtSO"/> sprite, or placeholder
-    /// colours), each building with its sprite centred on its area and a small tag under it (or, without art,
-    /// a coloured square with its name), faded while under work, and the placement ghost. A building with more than
+    /// colours), each building with its sprite centred on its area and a small tag under it on a dark, slightly
+    /// see-through plate (or, without art, a coloured square with its name), faded while under work, and the placement ghost. A building with more than
     /// one frame plays them in a loop, and plays its collection once when asked. It also reports pointer input as
     /// cells. The GameObject's position is the bottom-left corner of the grid.
     /// </summary>
@@ -32,12 +32,13 @@ namespace TheFirstKing.Presentation.Village
         IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         // Drawing order inside the board: the ground art at the back, the tiles (or the faint checker over the
-        // ground), buildings, their labels, and the ghost on top.
+        // ground), buildings, the plates behind their tags, the tags, and the ghost on top.
         private const int GroundSortingOrder = -1;
         private const int TileSortingOrder = 0;
         private const int BuildingSortingOrder = 1;
-        private const int LabelSortingOrder = 2;
-        private const int GhostSortingOrder = 3;
+        private const int LabelBackSortingOrder = 2;
+        private const int LabelSortingOrder = 3;
+        private const int GhostSortingOrder = 4;
 
         private const string CancelBinding = "<Keyboard>/escape";
 
@@ -51,7 +52,8 @@ namespace TheFirstKing.Presentation.Village
         [SerializeField] private Color _validGhostColor = new Color(0.2f, 0.9f, 0.2f, 0.5f);
         [SerializeField] private Color _invalidGhostColor = new Color(0.9f, 0.2f, 0.2f, 0.5f);
 
-        [Tooltip("Opacity of a building while a construction or an upgrade is going on.")]
+        [Tooltip("Opacity of a building being upgraded, and of the placeholder of one being built " +
+                 "(a building with its own \"under construction\" picture is drawn opaque).")]
         [SerializeField, Range(0f, 1f)] private float _underWorkAlpha = 0.45f;
 
         [Tooltip("Font size of the building labels, in world text units (10 is about one tile high).")]
@@ -73,6 +75,13 @@ namespace TheFirstKing.Presentation.Village
         [Tooltip("Outline of the level tag, so it reads over the art (0 = none).")]
         [SerializeField, Range(0f, 1f)] private float _spriteLabelOutlineWidth = 0.25f;
 
+        [Tooltip("Plate behind the level tag, so it reads over the grass and the art (alpha 0 = no plate).")]
+        [SerializeField] private Color _spriteLabelBackColor = new Color(0f, 0f, 0f, 0.55f);
+
+        [Tooltip("Room between the level tag and the edge of its plate, in world units (x = sides, y = top and bottom; " +
+                 "0.125 = 4 px).")]
+        [SerializeField] private Vector2 _spriteLabelBackPadding = new Vector2(0.125f, 0.0625f);
+
         [Tooltip("Tint of the ghost's sprite where the building can be placed.")]
         [SerializeField] private Color _validSpriteGhostColor = new Color(0.6f, 1f, 0.6f, 0.75f);
 
@@ -81,6 +90,8 @@ namespace TheFirstKing.Presentation.Village
 
         private readonly Dictionary<int, SpriteRenderer> _buildingBodies = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, TextMeshPro> _buildingLabels = new Dictionary<int, TextMeshPro>();
+        private readonly Dictionary<int, SpriteRenderer> _buildingLabelBacks = new Dictionary<int, SpriteRenderer>();
+        private readonly HashSet<int> _labelBacksToFit = new HashSet<int>();
         private readonly Dictionary<int, BuildingMarker> _buildingMarkers = new Dictionary<int, BuildingMarker>();
         private readonly Dictionary<int, float> _buildingLoopStarts = new Dictionary<int, float>();
         private readonly Dictionary<int, IReadOnlyList<Sprite>> _collectFrames = new Dictionary<int, IReadOnlyList<Sprite>>();
@@ -164,6 +175,7 @@ namespace TheFirstKing.Presentation.Village
             }
 
             _collectsToStop.Clear();
+            FitLabelBacks();
             ReportHoveredCell();
         }
 
@@ -227,6 +239,7 @@ namespace TheFirstKing.Presentation.Village
                 body = CreateSquare($"Building {id}", transform, BuildingSortingOrder);
                 _buildingBodies.Add(id, body);
                 _buildingLabels.Add(id, CreateLabel(body.transform.parent));
+                _buildingLabelBacks.Add(id, CreateSquare($"Building {id} Label Back", transform, LabelBackSortingOrder));
             }
 
             // A new look (work done, upgrade started) ends a collection still playing.
@@ -251,7 +264,7 @@ namespace TheFirstKing.Presentation.Village
                 color = marker.Color;
             }
 
-            color.a = marker.IsUnderWork ? _underWorkAlpha : 1f;
+            color.a = marker.IsFaded ? _underWorkAlpha : 1f;
             body.color = color;
 
             // The label covers the building's area: centred over a placeholder, at the bottom under a sprite.
@@ -262,6 +275,20 @@ namespace TheFirstKing.Presentation.Village
             label.outlineWidth = marker.HasSprite ? _spriteLabelOutlineWidth : 0f;
             label.rectTransform.sizeDelta = new Vector2(footprint.Width * _cellSize, footprint.Height * _cellSize);
             label.transform.position = AreaCentre(marker.Origin, footprint);
+
+            // The plate behind a tag under a sprite is sized to the text once it is laid out (next Update, which only
+            // runs with the board on the screen: a text hidden with the map is not laid out yet).
+            SpriteRenderer back = _buildingLabelBacks[id];
+            back.enabled = false;
+            back.color = _spriteLabelBackColor;
+            if (marker.HasSprite && _spriteLabelBackColor.a > 0f)
+            {
+                _labelBacksToFit.Add(id);
+            }
+            else
+            {
+                _labelBacksToFit.Remove(id);
+            }
         }
 
         public void PlayCollect(int id, IReadOnlyList<Sprite> frames)
@@ -392,6 +419,43 @@ namespace TheFirstKing.Presentation.Village
             }
 
             _collectsToStop.Clear();
+        }
+
+        private void FitLabelBacks()
+        {
+            if (_labelBacksToFit.Count == 0)
+            {
+                return;
+            }
+
+            foreach (int id in _labelBacksToFit)
+            {
+                FitLabelBack(id);
+            }
+
+            _labelBacksToFit.Clear();
+        }
+
+        private void FitLabelBack(int id)
+        {
+            TextMeshPro label = _buildingLabels[id];
+            label.ForceMeshUpdate();
+            Bounds text = label.textBounds;
+            if (text.size.x <= 0f || text.size.y <= 0f)
+            {
+                return;
+            }
+
+            // The square sprite grows from its bottom-left corner, so it starts half a plate before the text's centre.
+            var size = new Vector3(
+                text.size.x + (2f * _spriteLabelBackPadding.x),
+                text.size.y + (2f * _spriteLabelBackPadding.y),
+                1f);
+            Vector3 centre = label.transform.TransformPoint(text.center);
+            SpriteRenderer back = _buildingLabelBacks[id];
+            back.transform.localScale = size;
+            back.transform.position = centre - new Vector3(size.x / 2f, size.y / 2f, 0f);
+            back.enabled = true;
         }
 
         private void HandleCancelPerformed(InputAction.CallbackContext context)

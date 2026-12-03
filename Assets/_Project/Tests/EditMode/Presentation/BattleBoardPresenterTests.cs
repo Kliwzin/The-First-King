@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Combat;
+using TheFirstKing.Domain.Combat.Behaviours;
 using TheFirstKing.Domain.Common;
 using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Common;
@@ -100,6 +101,49 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         public void Constructor_PaintsEachTileByZone(int x, int y, BattleTileKind expected)
         {
             Assert.That(_view.Tiles[new GridPosition(x, y)], Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Constructor_PaintsTheGridOnce()
+        {
+            Assert.That(_view.ShowGridCallCount, Is.EqualTo(1));
+        }
+
+        [TestCase(0, 0)]
+        [TestCase(2, 5)]
+        [TestCase(5, 3)]
+        [TestCase(7, 0)]
+        [TestCase(9, 5)]
+        public void DeploymentConfirmed_PaintsEveryTileAsField(int x, int y)
+        {
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+
+            _deployment.Confirm(new BattleUnitFactory(new BaseDamageCalculator()));
+
+            Assert.That(_view.Tiles.Count, Is.EqualTo(60));
+            Assert.That(_view.Tiles[new GridPosition(x, y)], Is.EqualTo(BattleTileKind.Field));
+        }
+
+        [Test]
+        public void DeploymentConfirmed_RedrawsTheGridOnceAndKeepsTheTroops()
+        {
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+
+            _deployment.Confirm(new BattleUnitFactory(new BaseDamageCalculator()));
+
+            Assert.That(_view.ShowGridCallCount, Is.EqualTo(2));
+            Assert.That(_view.Units.Count, Is.EqualTo(3));
+            Assert.That(_view.Units[0].Position, Is.EqualTo(new GridPosition(2, 1)));
+        }
+
+        [Test]
+        public void DeploymentChanged_BeforeConfirm_KeepsTheZones()
+        {
+            _deployment.TryDeploy(_swordsman, new GridPosition(2, 1));
+
+            Assert.That(_view.ShowGridCallCount, Is.EqualTo(1));
+            Assert.That(_view.Tiles[new GridPosition(0, 0)], Is.EqualTo(BattleTileKind.AttackerZone));
+            Assert.That(_view.Tiles[new GridPosition(9, 5)], Is.EqualTo(BattleTileKind.DefenderZone));
         }
 
         [Test]

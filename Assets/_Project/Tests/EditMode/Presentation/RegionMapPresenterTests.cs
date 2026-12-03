@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Presentation.Map;
@@ -68,6 +69,39 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             Assert.That(_view.Markers[porto].Position, Is.EqualTo(new Vector2(-120f, 86f)));
             Assert.That(_view.Markers[IndexOf(_map.Guimaraes)].Status, Is.EqualTo(RegionStatus.Owned));
             Assert.That(_view.Markers[IndexOf(_map.Beja)].Status, Is.EqualTo(RegionStatus.Locked));
+        }
+
+        [Test]
+        public void Constructor_MapPicture_DrawsEachRegionOnItsPixel()
+        {
+            _catalog.WithMapPixel(_map.Porto, new Vector2Int(58, 49)).WithMapPixel(_map.Beja, new Vector2Int(79, 162));
+
+            CreatePresenter();
+
+            Assert.That(_view.Markers[IndexOf(_map.Porto)].MapPixel, Is.EqualTo(new Vector2Int(58, 49)));
+            Assert.That(_view.Markers[IndexOf(_map.Beja)].MapPixel, Is.EqualTo(new Vector2Int(79, 162)));
+        }
+
+        [Test]
+        public void Constructor_NewCampaign_OnlyTheVillageRegionHasTheVillageMarker()
+        {
+            CreatePresenter();
+
+            Assert.That(_view.Markers[IndexOf(_map.Guimaraes)].Kind, Is.EqualTo(MapMarkerKind.Village));
+            Assert.That(_view.Markers.Count(marker => marker.IsVillage), Is.EqualTo(1));
+            Assert.That(_view.Markers[IndexOf(_map.Porto)].Kind, Is.EqualTo(MapMarkerKind.Attackable));
+            Assert.That(_view.Markers[IndexOf(_map.Beja)].Kind, Is.EqualTo(MapMarkerKind.Locked));
+        }
+
+        [Test]
+        public void RegionConquered_ConqueredRegionGetsTheOwnedMarkerAndTheVillageKeepsItsOwn()
+        {
+            CreatePresenter();
+
+            _conquest.Conquer(_map.Porto);
+
+            Assert.That(_view.Markers[IndexOf(_map.Porto)].Kind, Is.EqualTo(MapMarkerKind.Owned));
+            Assert.That(_view.Markers[IndexOf(_map.Guimaraes)].Kind, Is.EqualTo(MapMarkerKind.Village));
         }
 
         [Test]

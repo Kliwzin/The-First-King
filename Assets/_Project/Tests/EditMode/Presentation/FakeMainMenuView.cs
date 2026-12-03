@@ -10,15 +10,21 @@ namespace TheFirstKing.Tests.EditMode.Presentation
     {
         public event Action PlayClicked;
 
+        public event Action HowToPlayClicked;
+
         public event Action CreditsClicked;
 
         public event Action QuitClicked;
 
         public event Action CreditsBackClicked;
 
+        public event Action HowToPlayBackClicked;
+
         public bool IsVisible { get; private set; }
 
         public bool AreCreditsVisible { get; private set; }
+
+        public bool IsHowToPlayVisible { get; private set; }
 
         public bool IsQuitVisible { get; private set; }
 
@@ -32,6 +38,11 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             AreCreditsVisible = visible;
         }
 
+        public void SetHowToPlayVisible(bool visible)
+        {
+            IsHowToPlayVisible = visible;
+        }
+
         public void SetQuitVisible(bool visible)
         {
             IsQuitVisible = visible;
@@ -40,6 +51,16 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         public void ClickPlay()
         {
             PlayClicked?.Invoke();
+        }
+
+        public void ClickHowToPlay()
+        {
+            HowToPlayClicked?.Invoke();
+        }
+
+        public void ClickHowToPlayBack()
+        {
+            HowToPlayBackClicked?.Invoke();
         }
 
         public void ClickCredits()

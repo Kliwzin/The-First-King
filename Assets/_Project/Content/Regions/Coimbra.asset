@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Coimbra
   _mapPosition: {x: -60, y: 52}
+  _mapPixel: {x: 63, y: 83}
   _neighbours:
   - {fileID: 11400000, guid: fed4a4b7a43823f40ad3086b5fe5a13d, type: 2}
   - {fileID: 11400000, guid: c27637805b6645d45a986b45d6b78e32, type: 2}

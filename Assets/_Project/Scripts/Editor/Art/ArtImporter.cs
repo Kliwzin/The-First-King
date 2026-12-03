@@ -11,8 +11,9 @@ namespace TheFirstKing.Editor.Art
 {
     /// <summary>
     /// Fills the art fields of the content assets from the art tables in <see cref="ContentImporter.TablesFolder"/>:
-    /// the frames of the troops' standing loop on the battle grid (<see cref="UnitArtTableFile"/>) and the buildings'
-    /// frames per level, picture under construction and collection (<see cref="BuildingArtTableFile"/>).
+    /// the frames of the troops' standing loop on the battle grid (<see cref="UnitArtTableFile"/>), the buildings'
+    /// frames per level, picture under construction and collection (<see cref="BuildingArtTableFile"/>) and where each
+    /// region stands on the map picture (<see cref="RegionArtTableFile"/>).
     /// </summary>
     /// <remarks>
     /// Same two steps as the content importer: first every row is read and checked against the project (the asset
@@ -26,6 +27,7 @@ namespace TheFirstKing.Editor.Art
     {
         public const string UnitArtTableFile = "UnitArt.csv";
         public const string BuildingArtTableFile = "BuildingArt.csv";
+        public const string RegionArtTableFile = "RegionArt.csv";
         public const string BuildingsFolder = "Assets/_Project/Content/Buildings";
 
         /// <summary>
@@ -39,7 +41,9 @@ namespace TheFirstKing.Editor.Art
             IReadOnlyList<UnitArtRow> unitRows = UnitArtTableReader.Read(ContentImporter.ReadTable(UnitArtTableFile));
             IReadOnlyList<BuildingArtRow> buildingRows = BuildingArtTableReader.Read(ContentImporter.ReadTable(BuildingArtTableFile));
             Dictionary<string, UnitDefinitionSO> units = FindAssetsByName<UnitDefinitionSO>(ContentImporter.UnitsFolder, "troop");
+            IReadOnlyList<RegionArtRow> regionRows = RegionArtTableReader.Read(ContentImporter.ReadTable(RegionArtTableFile));
             Dictionary<string, BuildingDefinitionSO> buildings = FindAssetsByName<BuildingDefinitionSO>(BuildingsFolder, "building");
+            Dictionary<string, RegionDefinitionSO> regions = FindAssetsByName<RegionDefinitionSO>(ContentImporter.RegionsFolder, "region");
 
             foreach (UnitArtRow row in unitRows)
             {
@@ -65,10 +69,16 @@ namespace TheFirstKing.Editor.Art
                 }
             }
 
+            foreach (RegionArtRow row in regionRows)
+            {
+                Get(regions, row.RegionName, RegionArtTableFile, ContentImporter.RegionsFolder, "region");
+            }
+
             // Step 2: write.
             var report = new StringBuilder();
             WriteUnits(unitRows, units, report);
             WriteBuildings(buildingRows, buildings, report);
+            WriteRegions(regionRows, regions, report);
             AssetDatabase.SaveAssets();
             return report.ToString().TrimEnd();
         }
@@ -108,6 +118,23 @@ namespace TheFirstKing.Editor.Art
             }
 
             report.AppendLine($"Building art: {updated.Count} updated{List(updated)}, {rows.Count - updated.Count} unchanged.");
+        }
+
+        private static void WriteRegions(IReadOnlyList<RegionArtRow> rows, Dictionary<string, RegionDefinitionSO> regions, StringBuilder report)
+        {
+            var updated = new List<string>();
+            foreach (RegionArtRow row in rows)
+            {
+                RegionDefinitionSO region = Get(regions, row.RegionName, RegionArtTableFile, ContentImporter.RegionsFolder, "region");
+                if (RegionArtWriter.Write(region, new Vector2Int(row.MapX, row.MapY)))
+                {
+                    updated.Add(row.RegionName);
+                }
+
+                EditorUtility.SetDirty(region);
+            }
+
+            report.AppendLine($"Region positions on the map: {updated.Count} updated{List(updated)}, {rows.Count - updated.Count} unchanged.");
         }
 
         private static Dictionary<string, T> FindAssetsByName<T>(string folder, string kind)

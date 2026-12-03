@@ -5,7 +5,7 @@ using TheFirstKing.Domain.Combat;
 namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
-    /// Turns the events of each tick into animations on the board (move, hit, death). It only reacts to the
+    /// Turns the events of each tick into animations on the board (move, shot, hit, death). It only reacts to the
     /// events: the battle itself is decided by the simulation (doc 02 §4, "simulação separada da renderização").
     /// The end of the battle is shown by <see cref="BattleResultPresenter"/>.
     /// </summary>
@@ -53,6 +53,11 @@ namespace TheFirstKing.Presentation.Combat
                         _board.MoveUnit(IndexOf(moved.Unit), moved.To);
                         break;
                     case UnitAttackedEvent attacked:
+                        if (IsShot(attacked))
+                        {
+                            _board.ShowShot(IndexOf(attacked.Unit), IndexOf(attacked.Target));
+                        }
+
                         float healthFraction = (float)attacked.TargetHealthAfter / attacked.Target.MaxHealth;
                         _board.ShowHit(IndexOf(attacked.Target), healthFraction);
                         break;
@@ -61,6 +66,13 @@ namespace TheFirstKing.Presentation.Combat
                         break;
                 }
             }
+        }
+
+        private static bool IsShot(UnitAttackedEvent attacked)
+        {
+            // One projectile per shot of a single-target ranged troop. An area attack reports one event per victim,
+            // and the picture of an arrow does not fit a stone thrown at a crowd: its victims only flash.
+            return attacked.Style == AttackStyle.Ranged && attacked.Unit.AreaRadius == 0;
         }
 
         private int IndexOf(BattleUnit unit)

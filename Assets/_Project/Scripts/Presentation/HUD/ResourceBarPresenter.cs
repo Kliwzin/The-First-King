@@ -5,7 +5,7 @@ using TheFirstKing.Presentation.Common;
 namespace TheFirstKing.Presentation.HUD
 {
     /// <summary>
-    /// Keeps the resource bar in sync with the wallet. It only reads the wallet,
+    /// Keeps the resource bar in sync with the wallet: "Madeira: 150", or just "150" next to the resource's icon. It only reads the wallet,
     /// so it receives the read-only interface.
     /// </summary>
     public sealed class ResourceBarPresenter : IDisposable
@@ -50,7 +50,9 @@ namespace TheFirstKing.Presentation.HUD
 
         private void Show(ResourceType type, int amount)
         {
-            _view.SetResourceText(type, UiText.Resource(type, amount));
+            // With an icon the name would be said twice: the text keeps only the amount.
+            string text = _view.HasIcon(type) ? UiText.ResourceAmount(amount) : UiText.Resource(type, amount);
+            _view.SetResourceText(type, text);
         }
     }
 }

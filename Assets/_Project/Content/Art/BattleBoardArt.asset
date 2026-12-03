@@ -12,6 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 097025d2fc2a75342a8276caf876342f, type: 3}
   m_Name: BattleBoardArt
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Art.BattleBoardArtSO
-  _attackerZoneTile: {fileID: 0}
-  _fieldTile: {fileID: 0}
-  _defenderZoneTile: {fileID: 0}
+  _attackerZoneTile: {fileID: 21300000, guid: a765e128d4d772649bfcc0277e6aaeaf, type: 3}
+  _fieldTile: {fileID: 21300000, guid: 1cff85d78d9cdac458975d99ef79f0c1, type: 3}
+  _defenderZoneTile: {fileID: 21300000, guid: dc65dd2477f8805479f0e6ee9154cca5, type: 3}
+  _idleFrameSeconds: 0.5
+  _shotSprite: {fileID: 21300000, guid: 3653a3cd3d57d8840872a83548975668, type: 3}
+  _shotSeconds: 0.2
+  _hitSparkFrames:
+  - {fileID: 21300000, guid: 93f171e8aa7f30d4c9d0ea26b3666ac1, type: 3}
+  - {fileID: 21300000, guid: c7b2a6519e6954f479246067069a4293, type: 3}
+  - {fileID: 21300000, guid: a9b9f7c59d73ae547a1e3aecd4edc79a, type: 3}
+  _hitSparkFrameSeconds: 0.08

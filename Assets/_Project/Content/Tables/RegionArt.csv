@@ -1,0 +1,18 @@
+﻿# The First King — posição de cada região no mapa (Arte, bloco 3). Uma linha por região (o nome do asset em Content/Regions).
+# MapX, MapY = o pixel da imagem do mapa (Content/Art/MapArt → Map Image) onde fica o marcador, contado a partir do
+# canto de cima à esquerda da imagem, como um editor de imagem mostra (X para a direita, Y para baixo). Números inteiros, 0 ou mais.
+# A imagem é desenhada no tamanho dela (1 pixel da imagem = 1 pixel da tela de 640×360), centrada na área do mapa.
+# Região que não está na tabela não é mexida. Depois de editar: The First King → Art → Import Art Tables.
+# [IA] Posições medidas no mapa de IA (mapa_portugal.png, 160×220). Se a imagem oficial do mapa chegar, medir de novo nela.
+Region;MapX;MapY
+Guimarães;66;39
+Bragança;109;25
+Porto;58;49
+Viseu;77;67
+Coimbra;63;83
+Leiria;52;100
+Santarém;56;118
+Lisboa;43;136
+Évora;77;142
+Alcácer do Sal;61;149
+Beja;79;162

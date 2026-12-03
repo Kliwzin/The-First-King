@@ -8,6 +8,9 @@ namespace TheFirstKing.Presentation.HUD
     /// </summary>
     public interface IResourceBarView
     {
+        /// <summary>True when the bar shows the resource's icon, so its text needs only the amount.</summary>
+        bool HasIcon(ResourceType type);
+
         void SetResourceText(ResourceType type, string text);
     }
 }

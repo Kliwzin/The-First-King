@@ -1,15 +1,16 @@
 ﻿# The First King — guarnições por região (doc 03). Uma linha por região (o nome do asset em Content/Regions).
 # Cada coluna depois de Region é uma tropa de Units.csv (coluna Asset) e a célula é a quantidade (vazio = 0). No máximo 18 por região.
 # A ferramenta posiciona: corpo a corpo da frente (coluna 7) para trás, atiradores de trás (coluna 9) para a frente, cada coluna do meio para as bordas.
+# O Alcaide (elite) entra no lugar de 2 soldados, nunca somado (T98).
 # Uma região só é reposicionada quando a composição dela muda aqui (ajustes feitos à mão no Inspector ficam).
-Region;InfanteMouro;LanceiroMouro;GuerreiroMacaMouro;ArqueiroMouro;ArremessadorMouro;CavaleiroMouro
-Bragança;4;0;0;2;0;0
-Porto;4;2;0;2;0;0
-Viseu;3;3;0;0;2;1
-Coimbra;4;0;2;3;0;2
-Leiria;0;4;3;3;0;2
-Santarém;4;0;3;2;3;3
-Évora;0;3;3;4;0;4
-Lisboa;5;4;4;4;0;1
-Alcácer do Sal;3;0;3;3;4;4
-Beja;0;4;4;3;3;4
+Region;InfanteMouro;LanceiroMouro;GuerreiroMacaMouro;ArqueiroMouro;ArremessadorMouro;CavaleiroMouro;AlcaideMouro
+Bragança;4;0;0;2;0;0;0
+Porto;4;2;0;2;0;0;0
+Viseu;3;3;0;0;2;1;0
+Coimbra;4;0;2;3;0;2;0
+Leiria;0;4;3;3;0;2;0
+Santarém;2;0;3;2;3;3;1
+Évora;0;3;3;4;0;4;0
+Lisboa;3;4;4;4;0;1;1
+Alcácer do Sal;3;0;3;3;4;4;0
+Beja;0;4;4;3;3;2;1

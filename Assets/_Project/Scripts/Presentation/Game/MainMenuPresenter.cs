@@ -3,8 +3,9 @@ using System;
 namespace TheFirstKing.Presentation.Game
 {
     /// <summary>
-    /// The main menu (GDD §4), on screen when the game starts: "Jogar" closes it and shows the map, "Créditos" shows
-    /// the credits (and their "Voltar" brings the buttons back), "Sair" asks to close the game through
+    /// The main menu (GDD §4), on screen when the game starts: "Jogar" closes it and shows the map, "Como jogar" shows
+    /// the how-to-play page and "Créditos" the credits (each "Voltar" brings the buttons back; only one page is on at a
+    /// time), "Sair" asks to close the game through
     /// <see cref="QuitRequested"/>; closing it is the Composition Root's job.
     /// </summary>
     /// <remarks>
@@ -24,9 +25,12 @@ namespace TheFirstKing.Presentation.Game
 
             _view.SetQuitVisible(_canQuit);
             _view.SetCreditsVisible(false);
+            _view.SetHowToPlayVisible(false);
             _view.SetVisible(true);
 
             _view.PlayClicked += HandlePlayClicked;
+            _view.HowToPlayClicked += HandleHowToPlayClicked;
+            _view.HowToPlayBackClicked += HandleHowToPlayBackClicked;
             _view.CreditsClicked += HandleCreditsClicked;
             _view.CreditsBackClicked += HandleCreditsBackClicked;
             _view.QuitClicked += HandleQuitClicked;
@@ -40,6 +44,8 @@ namespace TheFirstKing.Presentation.Game
         public void Dispose()
         {
             _view.PlayClicked -= HandlePlayClicked;
+            _view.HowToPlayClicked -= HandleHowToPlayClicked;
+            _view.HowToPlayBackClicked -= HandleHowToPlayBackClicked;
             _view.CreditsClicked -= HandleCreditsClicked;
             _view.CreditsBackClicked -= HandleCreditsBackClicked;
             _view.QuitClicked -= HandleQuitClicked;
@@ -50,8 +56,20 @@ namespace TheFirstKing.Presentation.Game
             _view.SetVisible(false);
         }
 
+        private void HandleHowToPlayClicked()
+        {
+            _view.SetCreditsVisible(false);
+            _view.SetHowToPlayVisible(true);
+        }
+
+        private void HandleHowToPlayBackClicked()
+        {
+            _view.SetHowToPlayVisible(false);
+        }
+
         private void HandleCreditsClicked()
         {
+            _view.SetHowToPlayVisible(false);
             _view.SetCreditsVisible(true);
         }
 

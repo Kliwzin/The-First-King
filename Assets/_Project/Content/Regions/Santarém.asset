@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: "Santar\xE9m"
   _mapPosition: {x: -30, y: -16}
+  _mapPixel: {x: 56, y: 118}
   _neighbours:
   - {fileID: 11400000, guid: b66df8bbbdad25543b325012dbdf98ed, type: 2}
   - {fileID: 11400000, guid: ef0bb89f077c44748a7888c929a94677, type: 2}
@@ -23,22 +24,20 @@ MonoBehaviour:
     _position: {x: 7, y: 2}
   - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
     _position: {x: 7, y: 3}
-  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
     _position: {x: 7, y: 1}
-  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
     _position: {x: 7, y: 4}
   - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
     _position: {x: 7, y: 0}
-  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
     _position: {x: 7, y: 5}
-  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
     _position: {x: 8, y: 2}
   - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
     _position: {x: 8, y: 3}
-  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+  - _unit: {fileID: 11400000, guid: 6cc3126b44e477a4693fb2e86a10def9, type: 2}
     _position: {x: 8, y: 1}
-  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
-    _position: {x: 8, y: 4}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}

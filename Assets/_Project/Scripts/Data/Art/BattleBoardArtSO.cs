@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TheFirstKing.Data.Art
 {
     /// <summary>
-    /// Art of the battle board that belongs to no troop: the ground of each zone and the speed of the troops'
-    /// standing loop. The Battle scene's board points to one asset of this type; an empty slot keeps the placeholder
+    /// Art of the battle board that belongs to no troop: the ground of each zone, the speed of the troops'
+    /// standing loop, the projectile of the shots and the spark of a troop that dies. The Battle scene's board points to one asset of this type; an empty slot keeps the placeholder
     /// colours.
     /// </summary>
     /// <remarks>
@@ -28,6 +30,23 @@ namespace TheFirstKing.Data.Art
         [Tooltip("How long each frame of a troop's standing loop stays on the screen, in seconds (0.5 = two frames a second).")]
         [SerializeField, Min(0.05f)] private float _idleFrameSeconds = 0.5f;
 
+        [Header("Effects")]
+        [Tooltip("Projectile of a ranged troop's shot (archers, crossbowmen; not the area attack of the siege engine), " +
+                 "drawn at its own size and turned towards the target. Draw it pointing right. Empty = no projectile.")]
+        [SerializeField] private Sprite _shotSprite;
+
+        [Tooltip("How long a projectile takes to reach its target, in seconds.")]
+        [SerializeField, Min(0.05f)] private float _shotSeconds = 0.2f;
+
+        [Tooltip("Frames of the spark shown where a troop dies, in order, played once. Empty = no spark (the troop just vanishes). " +
+                 "Hits are shown by the flash alone.")]
+        [FormerlySerializedAs("_hitSparkFrames")]
+        [SerializeField] private Sprite[] _deathSparkFrames = new Sprite[0];
+
+        [Tooltip("How long each frame of the death spark stays on the screen, in seconds.")]
+        [FormerlySerializedAs("_hitSparkFrameSeconds")]
+        [SerializeField, Min(0.02f)] private float _deathSparkFrameSeconds = 0.08f;
+
         public Sprite AttackerZoneTile => _attackerZoneTile;
 
         public Sprite FieldTile => _fieldTile;
@@ -36,5 +55,15 @@ namespace TheFirstKing.Data.Art
 
         /// <summary>Seconds each frame of a troop's standing loop stays on the screen.</summary>
         public float IdleFrameSeconds => _idleFrameSeconds;
+
+        public Sprite ShotSprite => _shotSprite;
+
+        /// <summary>Seconds a projectile takes to reach its target.</summary>
+        public float ShotSeconds => _shotSeconds;
+
+        /// <summary>The death spark's frames, in order. Empty slots are dropped by the view.</summary>
+        public IReadOnlyList<Sprite> DeathSparkFrames => _deathSparkFrames;
+
+        public float DeathSparkFrameSeconds => _deathSparkFrameSeconds;
     }
 }

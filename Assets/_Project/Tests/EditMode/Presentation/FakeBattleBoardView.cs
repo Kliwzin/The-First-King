@@ -6,6 +6,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 {
     /// <summary>
     /// Hand-written fake: records the grid size, the kind of each tile and the last troops shown.
+    /// Like the real view, <see cref="ShowGrid"/> starts a new drawing of the tiles.
     /// </summary>
     internal sealed class FakeBattleBoardView : IBattleBoardView
     {
@@ -21,10 +22,14 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public int ShowUnitsCallCount { get; private set; }
 
+        public int ShowGridCallCount { get; private set; }
+
         public void ShowGrid(int width, int height)
         {
             GridWidth = width;
             GridHeight = height;
+            ShowGridCallCount++;
+            _tiles.Clear();
         }
 
         public void ShowTile(GridPosition cell, BattleTileKind kind)

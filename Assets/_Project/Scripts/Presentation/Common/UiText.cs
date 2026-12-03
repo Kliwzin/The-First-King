@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using TheFirstKing.Domain.Buildings;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Economy;
@@ -102,6 +103,12 @@ namespace TheFirstKing.Presentation.Common
         public static string Resource(ResourceType type, int amount)
         {
             return string.Format(ResourceFormat, ResourceName(type), amount);
+        }
+
+        /// <summary>The amount alone, shown next to the resource's icon: "150".</summary>
+        public static string ResourceAmount(int amount)
+        {
+            return amount.ToString(CultureInfo.InvariantCulture);
         }
 
         public static string ResourceName(ResourceType type)

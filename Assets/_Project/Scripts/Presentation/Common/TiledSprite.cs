@@ -11,7 +11,7 @@ namespace TheFirstKing.Presentation.Common
         /// <summary>
         /// Turns <paramref name="renderer"/> into a tiled sprite that covers the rectangle.
         /// </summary>
-        /// <param name="renderer">A renderer with scale 1.</param>
+        /// <param name="renderer">The renderer; its scale is set back to 1.</param>
         /// <param name="sprite">The ground; import it with Mesh Type = Full Rect.</param>
         /// <param name="bottomLeft">World position of the rectangle's bottom-left corner.</param>
         /// <param name="size">Size of the rectangle in world units.</param>
@@ -19,6 +19,10 @@ namespace TheFirstKing.Presentation.Common
         {
             renderer.sprite = sprite;
             renderer.drawMode = SpriteDrawMode.Tiled;
+
+            // Switching to Tiled makes Unity scale the transform by the sprite's size (a 64 px ground = 2×2):
+            // the size alone must say how much is covered.
+            renderer.transform.localScale = Vector3.one;
             renderer.size = size;
 
             // A tiled sprite is laid out around its pivot, so the corner is moved by the pivot's share of the size.

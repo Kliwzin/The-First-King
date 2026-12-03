@@ -4,10 +4,11 @@
 # Nível vazio = o jogo mostra a imagem do nível de baixo, com "Nv X" embaixo. UnderConstruction = imagem de uma construção nova em obra (vazio = quadrado colorido "Em obra").
 # A imagem é desenhada no tamanho dela (64 px = 2×2 tiles; 96 px = 3×3), centrada na área da construção, nunca escalada.
 # Collect = quadros da coleta, tocada uma vez por cada cópia que produziu ao passar o dia (cheio + coletando + vazio, separados por +). Vazio = sem coleta.
-# Arte oficial da equipe: um quadro por construção (a Fazenda com os 2 quadros do "parado") e a coleta das 4 que produzem; ainda sem níveis 2–3 nem obra.
+# Arte oficial da equipe: um quadro por construção (a Fazenda com os 2 quadros do "parado"), a coleta das 4 que produzem e o "em obra" das 4 de 2×2
+# (Village/em_obra.png, 64×64: o quadro do martelo inclinado; o Quartel nunca nasce em obra); ainda sem níveis 2–3.
 Asset;Level1;Level2;Level3;UnderConstruction;Collect
 Quartel;Village/quartel.png;;;;
-Madeireira;Village/madeireiro.png;;;;Village/madeireiro.png+Village/madeireiro_coleta_2.png+Village/madeireiro_coleta_3.png
-Pedreira;Village/mina_pedra.png;;;;Village/mina_pedra.png+Village/mina_pedra_coleta_2.png+Village/mina_pedra_coleta_3.png
-Fazenda;Village/fazenda.png+Village/fazenda_2.png;;;;Village/fazenda.png+Village/fazenda_coleta_2.png+Village/fazenda_coleta_3.png
-Mina;Village/mina_ouro.png;;;;Village/mina_ouro.png+Village/mina_ouro_coleta_2.png+Village/mina_ouro_coleta_3.png
+Madeireira;Village/madeireiro.png;;;Village/em_obra.png;Village/madeireiro.png+Village/madeireiro_coleta_2.png+Village/madeireiro_coleta_3.png
+Pedreira;Village/mina_pedra.png;;;Village/em_obra.png;Village/mina_pedra.png+Village/mina_pedra_coleta_2.png+Village/mina_pedra_coleta_3.png
+Fazenda;Village/fazenda.png+Village/fazenda_2.png;;;Village/em_obra.png;Village/fazenda.png+Village/fazenda_coleta_2.png+Village/fazenda_coleta_3.png
+Mina;Village/mina_ouro.png;;;Village/em_obra.png;Village/mina_ouro.png+Village/mina_ouro_coleta_2.png+Village/mina_ouro_coleta_3.png

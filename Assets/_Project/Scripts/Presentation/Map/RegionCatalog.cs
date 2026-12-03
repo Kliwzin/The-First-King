@@ -62,6 +62,11 @@ namespace TheFirstKing.Presentation.Map
             return Find(region).MapPosition;
         }
 
+        public Vector2Int GetMapPixel(IRegionDefinition region)
+        {
+            return Find(region).MapPixel;
+        }
+
         private RegionDefinitionSO Find(IRegionDefinition region)
         {
             if (region == null)

@@ -17,3 +17,5 @@ GuerreiroMacaMouro;Mouros;Guerreiro de Maça;LightInfantry;100;14;1;1;0;0;2;2;10
 ArqueiroMouro;Mouros;Arqueiro;Ranged;50;8;4;1;0;0;2;2;100;;;;;150;;;;
 ArremessadorMouro;Mouros;Arremessador;Ranged;60;14;2;1;0;0;2;3;100;;;;;;;;150;
 CavaleiroMouro;Mouros;Cavaleiro;Cavalry;110;13;1;1;0;0;1;2;100;;;;;;;150;;
+# Alcaide: a elite moura (T98), o comandante da praça. Entra no lugar de 2 soldados nas guarnições de Santarém, Lisboa e Beja.
+AlcaideMouro;Mouros;Alcaide;Cavalry;200;18;1;1;0;0;1;2;100;;;;;;;150;;

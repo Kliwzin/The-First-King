@@ -78,6 +78,46 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void Tick_ArcherShoots_SendsAProjectileBeforeTheHit()
+        {
+            BattlePlayback playback = StartReplay(out _,
+                TestBattle.Unit(BattleSide.Attacker, 0, 0, TestBattle.Archer()),
+                TestBattle.StandingUnit(BattleSide.Defender, 3, 0, TestBattle.Infantryman()));
+
+            playback.Advance(TickSeconds);
+
+            Assert.That(_board.Shots, Is.EqualTo(new[] { (0, 1) }));
+            Assert.That(_board.Calls, Is.EqualTo(new[] { "shot 0>1", "hit 1" }));
+        }
+
+        [Test]
+        public void Tick_MeleeHit_SendsNoProjectile()
+        {
+            BattlePlayback playback = StartReplay(out _,
+                TestBattle.Unit(BattleSide.Attacker, 0, 0, TestBattle.Swordsman()),
+                TestBattle.Unit(BattleSide.Defender, 1, 0, TestBattle.Infantryman()));
+
+            playback.Advance(TickSeconds);
+
+            Assert.That(_board.Hits.Count, Is.EqualTo(2));
+            Assert.That(_board.Shots, Is.Empty);
+        }
+
+        [Test]
+        public void Tick_AreaAttack_HitsEveryVictimWithoutProjectiles()
+        {
+            BattlePlayback playback = StartReplay(out _,
+                TestBattle.Unit(BattleSide.Attacker, 0, 1, TestBattle.Mangonel()),
+                TestBattle.StandingUnit(BattleSide.Defender, 4, 1, TestBattle.Infantryman()),
+                TestBattle.StandingUnit(BattleSide.Defender, 4, 2, TestBattle.Infantryman()));
+
+            playback.Advance(TickSeconds);
+
+            Assert.That(_board.Hits.Count, Is.EqualTo(2));
+            Assert.That(_board.Shots, Is.Empty);
+        }
+
+        [Test]
         public void Tick_UnitDies_RemovesItsMarker()
         {
             var fragile = new FakeUnitDefinition().WithCombatStats(maxHealth: 1);

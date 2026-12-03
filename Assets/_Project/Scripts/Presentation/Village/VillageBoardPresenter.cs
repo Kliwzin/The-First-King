@@ -108,10 +108,25 @@ namespace TheFirstKing.Presentation.Village
                 building.Definition.Footprint,
                 label,
                 _catalog.GetPlaceholderColor(building.Definition),
-                !building.IsReady,
+                IsFaded(building, frames),
                 frames);
 
             _view.ShowBuilding(_shown.IndexOf(building), marker);
+        }
+
+        private static bool IsFaded(Building building, IReadOnlyList<Sprite> frames)
+        {
+            // An upgrade shows the current level's picture, faded; a new building with its own "under construction"
+            // picture shows it as it is (the picture already says it is not ready); without it, the faded placeholder.
+            switch (building.Status)
+            {
+                case BuildingStatus.Upgrading:
+                    return true;
+                case BuildingStatus.UnderConstruction:
+                    return frames.Count == 0;
+                default:
+                    return false;
+            }
         }
     }
 }

@@ -20,9 +20,13 @@ namespace TheFirstKing.Data.Definitions
         [Tooltip("Name shown to the player.")]
         [SerializeField] private string _displayName;
 
-        [Tooltip("Centre of the region's placeholder on the map, in pixels of the 640×360 reference screen, " +
+        [Tooltip("Centre of the region's placeholder button (used only while the map has no picture) on the map, in pixels of the 640×360 reference screen, " +
                  "from the centre of the map area. X grows to the right, Y grows up.")]
         [SerializeField] private Vector2 _mapPosition;
+
+        [Tooltip("Where the region's marker stands on the map picture (Map Art): the pixel, counted from the top-left corner " +
+                 "of the picture, as an image editor shows it. Written by The First King → Art → Import Art Tables (RegionArt.csv).")]
+        [SerializeField] private Vector2Int _mapPixel;
 
         [Header("Map")]
         [Tooltip("Regions that share a border with this one (GDD §5). Each neighbour must list this region back.")]
@@ -43,6 +47,9 @@ namespace TheFirstKing.Data.Definitions
         public string DisplayName => _displayName;
 
         public Vector2 MapPosition => _mapPosition;
+
+        /// <summary>Pixel of the map picture where the region's marker stands, from the top-left corner of the picture.</summary>
+        public Vector2Int MapPixel => _mapPixel;
 
         /// <inheritdoc />
         public IReadOnlyList<IRegionDefinition> Neighbours

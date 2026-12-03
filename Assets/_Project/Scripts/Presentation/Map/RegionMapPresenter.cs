@@ -4,7 +4,7 @@ using TheFirstKing.Domain.Map;
 namespace TheFirstKing.Presentation.Map
 {
     /// <summary>
-    /// Draws the 11 regions coloured by status (owned, attackable, locked) and turns a click into
+    /// Draws the 11 regions by status (the village, owned, attackable, locked) and turns a click into
     /// what the GDD asks (§5): the village region opens the village; any other region opens its panel.
     /// Redraws when a region is conquered.
     /// </summary>
@@ -55,7 +55,12 @@ namespace TheFirstKing.Presentation.Map
             for (int i = 0; i < markers.Length; i++)
             {
                 IRegionDefinition region = _conquest.Regions[i];
-                markers[i] = new RegionMarker(_catalog.GetDisplayName(region), _conquest.GetStatus(region), _catalog.GetMapPosition(region));
+                markers[i] = new RegionMarker(
+                    _catalog.GetDisplayName(region),
+                    _conquest.GetStatus(region),
+                    _catalog.GetMapPosition(region),
+                    _catalog.GetMapPixel(region),
+                    region == _villageRegion);
             }
 
             _view.ShowRegions(markers);

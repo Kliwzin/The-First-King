@@ -37,6 +37,55 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void Constructor_HidesTheHowToPlayPage()
+        {
+            Assert.That(_view.IsHowToPlayVisible, Is.False);
+        }
+
+        [Test]
+        public void ClickHowToPlay_ShowsTheHowToPlayPageOnly()
+        {
+            _view.ClickHowToPlay();
+
+            Assert.That(_view.IsHowToPlayVisible, Is.True);
+            Assert.That(_view.AreCreditsVisible, Is.False);
+            Assert.That(_view.IsVisible, Is.True);
+        }
+
+        [Test]
+        public void ClickHowToPlayBack_ShowsTheMenuButtonsAgain()
+        {
+            _view.ClickHowToPlay();
+
+            _view.ClickHowToPlayBack();
+
+            Assert.That(_view.IsHowToPlayVisible, Is.False);
+            Assert.That(_view.IsVisible, Is.True);
+        }
+
+        [Test]
+        public void ClickCredits_WithTheHowToPlayPageOn_ShowsOnlyTheCredits()
+        {
+            _view.ClickHowToPlay();
+
+            _view.ClickCredits();
+
+            Assert.That(_view.AreCreditsVisible, Is.True);
+            Assert.That(_view.IsHowToPlayVisible, Is.False);
+        }
+
+        [Test]
+        public void ClickHowToPlay_WithTheCreditsOn_ShowsOnlyTheHowToPlayPage()
+        {
+            _view.ClickCredits();
+
+            _view.ClickHowToPlay();
+
+            Assert.That(_view.IsHowToPlayVisible, Is.True);
+            Assert.That(_view.AreCreditsVisible, Is.False);
+        }
+
+        [Test]
         public void Constructor_GameCanQuit_ShowsQuit()
         {
             Assert.That(_view.IsQuitVisible, Is.True);
@@ -105,10 +154,12 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _presenter.Dispose();
 
             _view.ClickPlay();
+            _view.ClickHowToPlay();
             _view.ClickCredits();
             _view.ClickQuit();
 
             Assert.That(_view.IsVisible, Is.True);
+            Assert.That(_view.IsHowToPlayVisible, Is.False);
             Assert.That(_view.AreCreditsVisible, Is.False);
             Assert.That(_quitRequests, Is.EqualTo(0));
         }

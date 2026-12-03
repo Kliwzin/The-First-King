@@ -15,14 +15,26 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
         public List<int> Removed { get; } = new List<int>();
 
+        public List<(int Attacker, int Target)> Shots { get; } = new List<(int, int)>();
+
+        /// <summary>Every call, in order ("shot 0>1", "hit 1"), to check that a shot comes before its hit.</summary>
+        public List<string> Calls { get; } = new List<string>();
+
         public void MoveUnit(int index, GridPosition to)
         {
             Moves.Add((index, to));
         }
 
+        public void ShowShot(int attackerIndex, int targetIndex)
+        {
+            Shots.Add((attackerIndex, targetIndex));
+            Calls.Add($"shot {attackerIndex}>{targetIndex}");
+        }
+
         public void ShowHit(int index, float healthFraction)
         {
             Hits.Add((index, healthFraction));
+            Calls.Add($"hit {index}");
         }
 
         public void RemoveUnit(int index)

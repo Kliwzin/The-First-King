@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: "Guimar\xE3es"
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: "Guimar\xE3es"
-  _rewardText: 
   _mapPosition: {x: -50, y: 120}
+  _mapPixel: {x: 66, y: 39}
   _neighbours:
   - {fileID: 11400000, guid: 2a569d9356c838f44b4fa9818324fe29, type: 2}
   - {fileID: 11400000, guid: fed4a4b7a43823f40ad3086b5fe5a13d, type: 2}
   _garrison: []
+  _dailyIncome: []
+  _unlockedUnits: []

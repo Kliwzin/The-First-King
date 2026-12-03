@@ -8,6 +8,10 @@ namespace TheFirstKing.Presentation.Combat
     /// </summary>
     public interface IBattleBoardView
     {
+        /// <summary>
+        /// Starts a new drawing of the tiles: every tile shown before is forgotten, and the next
+        /// <see cref="ShowTile"/> calls paint the grid again (the deploy zones, then the open field of the battle).
+        /// </summary>
         void ShowGrid(int width, int height);
 
         void ShowTile(GridPosition cell, BattleTileKind kind);

@@ -2,7 +2,7 @@
 # Asset = o mesmo nome da coluna Asset de Units.csv. Sprite = caminho da imagem a partir de Assets/_Project/Art (vazio = placeholder).
 # Sprite = quadros do "parado" em ordem, separados por + (ex.: a.png+a_2.png). Um quadro só = a tropa fica parada. Nome de arquivo não pode ter +.
 # FacesLeft: 1 = o desenho olha para a esquerda; 0 = para a direita. O jogo vira a imagem para os portugueses olharem para a direita e os Mouros para a esquerda.
-# Arte oficial da equipe: os 2 quadros do "parado" (Arte, bloco 2), mapeados pela D05. Tropa que não está na tabela não é mexida.
+# Arte oficial da equipe: os 2 quadros do "parado" (Arte, bloco 2), mapeados pela T97. Tropa que não está na tabela não é mexida.
 Asset;Sprite;FacesLeft
 Espadachim;Units/Player/portugues_soldado.png+Units/Player/portugues_soldado_2.png;0
 Lanceiro;Units/Player/portugues_lanceiro.png+Units/Player/portugues_lanceiro_2.png;0
@@ -10,14 +10,16 @@ Arqueiro;Units/Player/portugues_flecheiro.png+Units/Player/portugues_flecheiro_2
 Machadeiro;Units/Player/portugues_machadeiro.png+Units/Player/portugues_machadeiro_2.png;0
 Cavaleiro;Units/Player/portugues_cavaleiro.png+Units/Player/portugues_cavaleiro_2.png;0
 Besteiro;Units/Player/portugues_besteiro.png+Units/Player/portugues_besteiro_2.png;0
-# Templário: cavaleiro de elmo, montado (provisório — D05).
+# Templário: cavaleiro de elmo, montado — a visão da artista (T97).
 Templario;Units/Player/portugues_cavaleiro_mais.png+Units/Player/portugues_cavaleiro_mais_2.png;0
 # A catapulta portuguesa foi desenhada olhando para a esquerda.
 Manganela;Units/Player/portugues_catapulta.png+Units/Player/portugues_catapulta_2.png;1
 InfanteMouro;Units/Enemy/mouro_soldado.png+Units/Enemy/mouro_soldado_2.png;1
 LanceiroMouro;Units/Enemy/mouro_lanceiro.png+Units/Enemy/mouro_lanceiro_2.png;1
-# Guerreiro de Maça com machado e Arremessador com besta: provisórios (D05).
+# Guerreiro de Maça com machado e Arremessador com besta — a visão da artista (T97).
 GuerreiroMacaMouro;Units/Enemy/mouro_machadeiro.png+Units/Enemy/mouro_machadeiro_2.png;1
 ArqueiroMouro;Units/Enemy/mouro_flecheiro.png+Units/Enemy/mouro_flecheiro_2.png;1
 ArremessadorMouro;Units/Enemy/mouro_besteiro.png+Units/Enemy/mouro_besteiro_2.png;1
 CavaleiroMouro;Units/Enemy/mouro_cavaleiro.png+Units/Enemy/mouro_cavaleiro_2.png;1
+# Alcaide: o cavaleiro de elite mouro da folha oficial Cavaleiro+-Mouro (T98).
+AlcaideMouro;Units/Enemy/mouro_cavaleiro_mais.png+Units/Enemy/mouro_cavaleiro_mais_2.png;1

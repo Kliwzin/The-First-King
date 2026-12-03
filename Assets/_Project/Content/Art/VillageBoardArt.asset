@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 792529f31bba7a64694a942f2011ea4a, type: 3}
   m_Name: VillageBoardArt
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Art.VillageBoardArtSO
-  _groundTile: {fileID: 0}
+  _groundTile: {fileID: 21300000, guid: 4f8b12b858ceba34f8c7221549a9e8cb, type: 3}
+  _idleFrameSeconds: 0.5
+  _collectFrameSeconds: 0.2

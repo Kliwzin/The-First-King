@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Beja
   _mapPosition: {x: 80, y: -118}
+  _mapPixel: {x: 79, y: 162}
   _neighbours:
   - {fileID: 11400000, guid: 766da89bf104b6f468dc587fc04fc0d2, type: 2}
   - {fileID: 11400000, guid: 7b8302ee98dbfbc46a6f66b3807acfa3, type: 2}
@@ -38,10 +39,8 @@ MonoBehaviour:
     _position: {x: 8, y: 1}
   - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
     _position: {x: 8, y: 4}
-  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+  - _unit: {fileID: 11400000, guid: 6cc3126b44e477a4693fb2e86a10def9, type: 2}
     _position: {x: 8, y: 0}
-  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
-    _position: {x: 8, y: 5}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
     _position: {x: 9, y: 2}
   - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}

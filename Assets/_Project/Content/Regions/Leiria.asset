@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Leiria
   _mapPosition: {x: -110, y: 18}
+  _mapPixel: {x: 52, y: 100}
   _neighbours:
   - {fileID: 11400000, guid: 7f13d3d4494b71e459587f58158577d2, type: 2}
   - {fileID: 11400000, guid: 4476c9683fbff6b47b2d4be915f98869, type: 2}

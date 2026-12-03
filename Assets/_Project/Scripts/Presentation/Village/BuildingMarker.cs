@@ -18,8 +18,8 @@ namespace TheFirstKing.Presentation.Village
         private readonly IReadOnlyList<Sprite> _frames;
 
         /// <summary>A building with no art: the placeholder square.</summary>
-        public BuildingMarker(GridPosition origin, Footprint footprint, string label, Color color, bool isUnderWork)
-            : this(origin, footprint, label, color, isUnderWork, NoFrames)
+        public BuildingMarker(GridPosition origin, Footprint footprint, string label, Color color, bool isFaded)
+            : this(origin, footprint, label, color, isFaded, NoFrames)
         {
         }
 
@@ -27,16 +27,17 @@ namespace TheFirstKing.Presentation.Village
         /// <param name="footprint">Its size in tiles.</param>
         /// <param name="label">The text under (or over) it.</param>
         /// <param name="color">Colour of the placeholder square.</param>
-        /// <param name="isUnderWork"><c>true</c> while a construction or an upgrade is going on.</param>
+        /// <param name="isFaded"><c>true</c> when the picture stands for work going on: an upgrade (the current level's
+        /// picture) or a construction without its own picture (the placeholder).</param>
         /// <param name="frames">Its standing loop (frame 0 = its picture); empty = placeholder. No empty slots.</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="frames"/> is null.</exception>
-        public BuildingMarker(GridPosition origin, Footprint footprint, string label, Color color, bool isUnderWork, IReadOnlyList<Sprite> frames)
+        public BuildingMarker(GridPosition origin, Footprint footprint, string label, Color color, bool isFaded, IReadOnlyList<Sprite> frames)
         {
             Origin = origin;
             Footprint = footprint;
             Label = label;
             Color = color;
-            IsUnderWork = isUnderWork;
+            IsFaded = isFaded;
             _frames = frames ?? throw new ArgumentNullException(nameof(frames));
         }
 
@@ -49,8 +50,11 @@ namespace TheFirstKing.Presentation.Village
         /// <summary>Colour of the placeholder square (used only without a sprite).</summary>
         public Color Color { get; }
 
-        /// <summary><c>true</c> while a construction or an upgrade is going on (drawn faded).</summary>
-        public bool IsUnderWork { get; }
+        /// <summary>
+        /// <c>true</c> when the board draws it faded: an upgrade, or a construction drawn with the placeholder.
+        /// A construction drawn with its own "under construction" picture is not faded.
+        /// </summary>
+        public bool IsFaded { get; }
 
         /// <summary>The standing loop, frame 0 first; empty for the placeholder.</summary>
         public IReadOnlyList<Sprite> Frames => _frames ?? NoFrames;

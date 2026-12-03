@@ -9,7 +9,8 @@ namespace TheFirstKing.Presentation.Combat
 {
     /// <summary>
     /// Draws the deploy phase on the battle board: the grid with both deploy zones, the garrison and the
-    /// player's troops, and redraws the troops whenever the deployment changes.
+    /// player's troops, and redraws the troops whenever the deployment changes. When the deployment is confirmed,
+    /// the zones are gone: the whole grid is painted as open field for the battle.
     /// </summary>
     /// <remarks>
     /// Markers go in the order the battle will use: the player's troops first, in deploy order, then the garrison.
@@ -22,6 +23,7 @@ namespace TheFirstKing.Presentation.Combat
         private readonly BattleDeployment _deployment;
         private readonly IBattleUnitCatalog _catalog;
         private readonly IBattleBoardView _view;
+        private bool _showsBattleGround;
 
         public BattleBoardPresenter(BattleDeployment deployment, IBattleUnitCatalog catalog, IBattleBoardView view)
         {
@@ -41,6 +43,13 @@ namespace TheFirstKing.Presentation.Combat
 
         private void HandleDeploymentChanged()
         {
+            // Confirm is the last change of a deployment: the zones only matter while the troops are placed.
+            if (_deployment.IsConfirmed && !_showsBattleGround)
+            {
+                _showsBattleGround = true;
+                ShowGrid();
+            }
+
             ShowUnits();
         }
 
@@ -59,6 +68,11 @@ namespace TheFirstKing.Presentation.Combat
 
         private BattleTileKind GetTileKind(GridPosition cell)
         {
+            if (_showsBattleGround)
+            {
+                return BattleTileKind.Field;
+            }
+
             if (_deployment.IsInAttackerZone(cell))
             {
                 return BattleTileKind.AttackerZone;

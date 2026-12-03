@@ -39,7 +39,7 @@ MonoBehaviour:
       _amount: 45
     _dailyTrainingCapacity: 0
     _frames: []
-  _underConstructionSprite: {fileID: 0}
+  _underConstructionSprite: {fileID: 21300000, guid: c15946caa0cac2d4a933ce81a077d69e, type: 3}
   _collectFrames:
   - {fileID: 21300000, guid: e6c041eb6126a3f489f9b31ce099961c, type: 3}
   - {fileID: 21300000, guid: 82465d15d1a37554bb474ab4b7c50d90, type: 3}

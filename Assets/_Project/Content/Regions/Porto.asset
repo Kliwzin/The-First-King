@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Definitions.RegionDefinitionSO
   _displayName: Porto
   _mapPosition: {x: -120, y: 86}
+  _mapPixel: {x: 58, y: 49}
   _neighbours:
   - {fileID: 11400000, guid: 64436adaa99de2f469aee5903f3d83ed, type: 2}
   - {fileID: 11400000, guid: c27637805b6645d45a986b45d6b78e32, type: 2}

@@ -65,7 +65,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             Assert.That(farm.Footprint, Is.EqualTo(new Footprint(2, 2)));
             Assert.That(farm.Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.Ready)));
             Assert.That(farm.Color, Is.EqualTo(TestVillage.FarmColor));
-            Assert.That(farm.IsUnderWork, Is.False);
+            Assert.That(farm.IsFaded, Is.False);
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             BuildingMarker marker = _view.Markers[0];
             Assert.That(marker.Origin, Is.EqualTo(new GridPosition(3, 3)));
-            Assert.That(marker.IsUnderWork, Is.True);
+            Assert.That(marker.IsFaded, Is.True);
             Assert.That(marker.Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.UnderConstruction)));
         }
 
@@ -90,7 +90,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _village.Registry.Buildings[0].CompleteWork();
 
             Assert.That(_view.Markers.Count, Is.EqualTo(1));
-            Assert.That(_view.Markers[0].IsUnderWork, Is.False);
+            Assert.That(_view.Markers[0].IsFaded, Is.False);
             Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.Ready)));
         }
 
@@ -102,7 +102,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             _village.ConstructionService.TryUpgrade(farm);
 
-            Assert.That(_view.Markers[0].IsUnderWork, Is.True);
+            Assert.That(_view.Markers[0].IsFaded, Is.True);
             Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingMarker("Fazenda", 1, BuildingStatus.Upgrading)));
         }
 
@@ -128,7 +128,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             BuildingMarker marker = _view.Markers[0];
             Assert.That(marker.Sprite, Is.SameAs(farmSprite));
             Assert.That(marker.Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.Ready)));
-            Assert.That(marker.IsUnderWork, Is.False);
+            Assert.That(marker.IsFaded, Is.False);
         }
 
         [Test]
@@ -142,7 +142,29 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             BuildingMarker marker = _view.Markers[0];
             Assert.That(marker.Sprite.name, Is.EqualTo("obra"));
             Assert.That(marker.Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.UnderConstruction)));
-            Assert.That(marker.IsUnderWork, Is.True);
+        }
+
+        [Test]
+        public void BuildingPlaced_WithConstructionArt_DrawsTheConstructionSpriteNotFaded()
+        {
+            // Decision of Arte oficial, bloco 1: the "under construction" picture already says it is not ready.
+            GiveFarmArt(withUnderConstructionSprite: true);
+            CreatePresenter();
+
+            _village.ConstructionService.TryPlace(_village.Farm, new GridPosition(3, 3));
+
+            Assert.That(_view.Markers[0].IsFaded, Is.False);
+        }
+
+        [Test]
+        public void BuildingPlaced_WithoutConstructionArt_DrawsThePlaceholderFaded()
+        {
+            GiveFarmArt(withUnderConstructionSprite: false);
+            CreatePresenter();
+
+            _village.ConstructionService.TryPlace(_village.Farm, new GridPosition(3, 3));
+
+            Assert.That(_view.Markers[0].IsFaded, Is.True);
         }
 
         [Test]
@@ -167,7 +189,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _village.ConstructionService.TryUpgrade(farm);
 
             Assert.That(_view.Markers[0].Sprite, Is.SameAs(farmSprite));
-            Assert.That(_view.Markers[0].IsUnderWork, Is.True);
+            Assert.That(_view.Markers[0].IsFaded, Is.True);
             Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingLevelTag(1, BuildingStatus.Upgrading)));
         }
 
@@ -184,7 +206,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
 
             Assert.That(_view.Markers[0].Sprite, Is.SameAs(farmSprite));
             Assert.That(_view.Markers[0].Label, Is.EqualTo(UiText.BuildingLevelTag(2, BuildingStatus.Ready)));
-            Assert.That(_view.Markers[0].IsUnderWork, Is.False);
+            Assert.That(_view.Markers[0].IsFaded, Is.False);
         }
 
         [Test]

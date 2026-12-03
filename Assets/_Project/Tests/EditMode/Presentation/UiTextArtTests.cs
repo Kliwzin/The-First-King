@@ -35,5 +35,12 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             // The picture says which building it is; the full label is only for the placeholder.
             Assert.That(UiText.BuildingLevelTag(2, BuildingStatus.Ready), Is.Not.EqualTo(UiText.BuildingMarker("Fazenda", 2, BuildingStatus.Ready)));
         }
+
+        [Test]
+        public void ResourceAmount_ShowsOnlyTheNumber()
+        {
+            Assert.That(UiText.ResourceAmount(150), Is.EqualTo("150"));
+            Assert.That(UiText.ResourceAmount(0), Is.EqualTo("0"));
+        }
     }
 }
