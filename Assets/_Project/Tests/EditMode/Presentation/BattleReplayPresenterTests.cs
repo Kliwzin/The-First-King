@@ -87,6 +87,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             playback.Advance(TickSeconds);
 
             Assert.That(_board.Shots, Is.EqualTo(new[] { (0, 1) }));
+            Assert.That(_board.ShotKinds, Is.EqualTo(new[] { ShotKind.Arrow }));
             Assert.That(_board.Calls, Is.EqualTo(new[] { "shot 0>1", "hit 1" }));
         }
 
@@ -104,7 +105,7 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
-        public void Tick_AreaAttack_HitsEveryVictimWithoutProjectiles()
+        public void Tick_AreaAttack_ThrowsOneStoneAtTheMainTargetThenHitsEveryVictim()
         {
             BattlePlayback playback = StartReplay(out _,
                 TestBattle.Unit(BattleSide.Attacker, 0, 1, TestBattle.Mangonel()),
@@ -114,7 +115,42 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             playback.Advance(TickSeconds);
 
             Assert.That(_board.Hits.Count, Is.EqualTo(2));
-            Assert.That(_board.Shots, Is.Empty);
+            Assert.That(_board.ShotKinds, Is.EqualTo(new[] { ShotKind.Stone }));
+            Assert.That(_board.Calls, Is.EqualTo(new[] { "stone 0>1", "hit 1", "hit 2" }));
+        }
+
+        [Test]
+        public void Tick_TwoAreaShooters_ThrowOneStoneEach()
+        {
+            BattlePlayback playback = StartReplay(out _,
+                TestBattle.Unit(BattleSide.Attacker, 0, 1, TestBattle.Mangonel()),
+                TestBattle.Unit(BattleSide.Attacker, 0, 3, TestBattle.Mangonel()),
+                TestBattle.StandingUnit(BattleSide.Defender, 4, 1, TestBattle.Infantryman()),
+                TestBattle.StandingUnit(BattleSide.Defender, 4, 2, TestBattle.Infantryman()));
+
+            playback.Advance(TickSeconds);
+
+            Assert.That(_board.ShotKinds, Is.EqualTo(new[] { ShotKind.Stone, ShotKind.Stone }));
+            Assert.That(_board.Shots[0].Attacker, Is.EqualTo(0));
+            Assert.That(_board.Shots[1].Attacker, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Tick_AreaShooterShootsAgain_ThrowsAnotherStone()
+        {
+            var sturdy = new FakeUnitDefinition().WithCombatStats(maxHealth: 1000);
+            BattlePlayback playback = StartReplay(out _,
+                TestBattle.Unit(BattleSide.Attacker, 0, 1, TestBattle.Mangonel()),
+                TestBattle.StandingUnit(BattleSide.Defender, 4, 1, sturdy));
+
+            // Enough ticks for the siege engine to reload and shoot a second time.
+            for (int i = 0; i < 12; i++)
+            {
+                playback.Advance(TickSeconds);
+            }
+
+            Assert.That(_board.ShotKinds.Count, Is.GreaterThan(1));
+            Assert.That(_board.ShotKinds.TrueForAll(kind => kind == ShotKind.Stone), Is.True);
         }
 
         [Test]

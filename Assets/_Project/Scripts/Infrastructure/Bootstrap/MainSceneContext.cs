@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheFirstKing.Presentation.Audio;
 using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.Game;
 using TheFirstKing.Presentation.HUD;
@@ -31,6 +32,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Tooltip("The main menu panel: the last child of the HUD, so it covers everything when the game starts.")]
         [SerializeField] private MainMenuView _mainMenuView;
 
+        [Tooltip("The sound on/off button, in the HUD's top bar.")]
+        [SerializeField] private SoundToggleView _soundToggleView;
+
         [Header("Screens")]
         [Tooltip("Switches between the map and the village. Sits on this same [MainScene] object.")]
         [SerializeField] private MainScreenView _mainScreenView;
@@ -60,6 +64,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         public IGameOverView GameOver => Require(_gameOverView, nameof(_gameOverView));
 
         public IMainMenuView MainMenu => Require(_mainMenuView, nameof(_mainMenuView));
+
+        public ISoundToggleView SoundToggle => Require(_soundToggleView, nameof(_soundToggleView));
 
         public IMainScreenView Screens => Require(_mainScreenView, nameof(_mainScreenView));
 

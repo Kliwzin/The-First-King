@@ -150,6 +150,32 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         }
 
         [Test]
+        public void Click_PlacingOnInvalidCell_ReportsTheRejection()
+        {
+            int rejections = 0;
+            _presenter.PlacementRejected += () => rejections++;
+            _village.ConstructionService.PlaceReady(_village.Farm, new GridPosition(1, 1));
+            _selection.StartPlacing(_village.Farm);
+
+            _pointer.Click(2, 2);
+
+            Assert.That(rejections, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Click_PlacingOnValidCellOrNotPlacing_ReportsNoRejection()
+        {
+            int rejections = 0;
+            _presenter.PlacementRejected += () => rejections++;
+            _selection.StartPlacing(_village.Farm);
+
+            _pointer.Click(1, 1);
+            _pointer.Click(9, 6);
+
+            Assert.That(rejections, Is.EqualTo(0));
+        }
+
+        [Test]
         public void Click_NotPlacingOnABuilding_SelectsIt()
         {
             Building barracks = _village.ConstructionService.PlaceReady(_village.Barracks, new GridPosition(5, 3));

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TheFirstKing.Data.Audio;
 using TheFirstKing.Data.Definitions;
 using TheFirstKing.Domain.Army;
 using TheFirstKing.Domain.Buildings;
@@ -11,7 +12,9 @@ using TheFirstKing.Domain.Economy;
 using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
 using TheFirstKing.Domain.Village;
+using TheFirstKing.Presentation.Audio;
 using TheFirstKing.Presentation.Combat;
+using TheFirstKing.Presentation.Common;
 using TheFirstKing.Presentation.Game;
 using TheFirstKing.Presentation.HUD;
 using TheFirstKing.Presentation.Map;
@@ -41,6 +44,19 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         [Tooltip("The 11 regions of the map. The order does not matter: each region carries its own position.")]
         [SerializeField] private RegionDefinitionSO[] _regions = Array.Empty<RegionDefinitionSO>();
 
+        [Header("Audio")]
+        [Tooltip("Every sound of the game (Content/Audio/AudioLibrary).")]
+        [SerializeField] private AudioLibrarySO _audioLibrary;
+
+        [Tooltip("The child [Bootstrap]/Music, with its AudioSource.")]
+        [SerializeField] private MusicPlayer _musicPlayer;
+
+        [Tooltip("The child [Bootstrap]/Sfx: plays the effects.")]
+        [SerializeField] private SfxPlayer _sfxPlayer;
+
+        [Tooltip("On this same [Bootstrap] object, next to the Audio Listener: mutes the whole game.")]
+        [SerializeField] private AudioListenerOutput _soundOutput;
+
         private readonly List<IDisposable> _disposables = new List<IDisposable>();
 
         private IResourceWallet _wallet;
@@ -65,6 +81,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private MapSelection _mapSelection;
         private MainNavigation _navigation;
         private BattleSpeed _battleSpeed;
+        private AudioCatalog _audioCatalog;
+        private GameMusic _music;
 
         private IEnumerator Start()
         {
@@ -79,6 +97,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             PlaceStartingBuildings(_balanceConfig);
             AddStartingUnits(_balanceConfig);
             CreatePresentationModels(_balanceConfig);
+            CreateAudio();
 
             yield return AdditiveScenes.Load(MainSceneName);
 
@@ -274,6 +293,22 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             }
         }
 
+        private void CreateAudio()
+        {
+            // Unity's own null check: an empty Inspector slot is not a plain C# null.
+            if (_audioLibrary == null || _musicPlayer == null || _sfxPlayer == null || _soundOutput == null)
+            {
+                throw new InvalidOperationException($"{nameof(GameInstaller)}: assign Audio Library, Music Player, Sfx Player and Sound Output in the Inspector.");
+            }
+
+            // A mistake in the library (empty troop slot, troop twice) fails here, at startup, with the asset's name.
+            _audioCatalog = new AudioCatalog(_audioLibrary);
+
+            // Only the screen is random (which variation, which pitch); the game rules never are (T117).
+            _sfxPlayer.Initialize(new SoundVariationPicker(new SystemRandomProvider(Environment.TickCount)));
+            _music = new GameMusic(_musicPlayer, _audioCatalog);
+        }
+
         private void BindMainScene(MainSceneContext context)
         {
             _disposables.Add(new ResourceBarPresenter(_wallet, context.ResourceBar));
@@ -281,13 +316,15 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _disposables.Add(new EnemyGrowthPresenter(_calendar, _enemyGrowth, context.EnemyGrowth));
 
             _disposables.Add(new VillageBoardPresenter(_villageGrid, _buildingRegistry, _buildingCatalog, _production, context.VillageBoard));
-            _disposables.Add(new VillagePointerPresenter(_constructionService, _buildingRegistry, _buildingCatalog, _villageSelection, context.VillagePointer, context.PlacementGhost));
+            var villagePointerPresenter = new VillagePointerPresenter(_constructionService, _buildingRegistry, _buildingCatalog, _villageSelection, context.VillagePointer, context.PlacementGhost);
+            _disposables.Add(villagePointerPresenter);
             _disposables.Add(new BuildMenuPresenter(_buildingCatalog, _constructionService, _wallet, _buildingRegistry, _villageSelection, context.BuildMenu));
             _disposables.Add(new BuildingPanelPresenter(_villageSelection, _constructionService, _wallet, _buildingCatalog, context.BuildingPanel));
             _disposables.Add(new TrainingPanelPresenter(_villageSelection, _trainingService, _wallet, _trainingQueue, _reserve, _unitCatalog, context.TrainingPanel, context.TrainingOptions));
 
             _disposables.Add(new RegionMapPresenter(_conquest, _regionCatalog, _balanceConfig.StartingRegion, _mapSelection, _navigation, context.RegionMap));
-            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _enemyGrowth, _battleSpeed, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation);
+            var battleAudio = new BattleAudio(_music, _sfxPlayer, _audioCatalog, _audioCatalog, _audioCatalog);
+            var battleFlow = new BattleFlow(this, _balanceConfig, _reserve, _battleResults, _enemyGrowth, _battleSpeed, _unitCatalog, _battleUnitCatalog, _regionCatalog, context, _navigation, battleAudio);
             _disposables.Add(battleFlow);
 
             var regionPanelPresenter = new RegionPanelPresenter(_mapSelection, _conquest, _regionCatalog, _battleUnitCatalog, _enemyGrowth, _reserve, _unitCatalog, context.RegionPanel);
@@ -311,6 +348,30 @@ namespace TheFirstKing.Infrastructure.Bootstrap
 
             // Last: every view of both screens has already been drawn while the whole scene was active.
             _disposables.Add(new MainScreenPresenter(_navigation, _villageSelection, _mapSelection, context.Screens, context.MapButton));
+
+            BindMainAudio(context, villagePointerPresenter);
+        }
+
+        private void BindMainAudio(MainSceneContext context, IPlacementFeedback placementFeedback)
+        {
+            _disposables.Add(new SoundTogglePresenter(_soundOutput, context.SoundToggle));
+
+            // The sound presenters only listen to events the domain (and the pointer) already raise (T118, T119).
+            _disposables.Add(new VillageSoundPresenter(_buildingRegistry, _production, _calendar, _navigation, placementFeedback, _audioCatalog, _audioCatalog, _sfxPlayer));
+            _disposables.Add(new TrainingSoundPresenter(_trainingQueue, _audioCatalog, _sfxPlayer));
+            _disposables.Add(new GameOverSoundPresenter(_session, _music, _audioCatalog, _sfxPlayer));
+
+            // After every presenter: the buttons the presenters create (build menu, map) already exist (T116).
+            var clicks = new ButtonClickSounds(_sfxPlayer, _audioCatalog.Click);
+            foreach (GameObject root in context.gameObject.scene.GetRootGameObjects())
+            {
+                clicks.Attach(root);
+            }
+
+            _disposables.Add(clicks);
+
+            // On the web the browser lets sound out only after the first click (the menu's); Unity starts it then.
+            _music.PlayCampaign();
         }
 
         private void StartNewCampaign()

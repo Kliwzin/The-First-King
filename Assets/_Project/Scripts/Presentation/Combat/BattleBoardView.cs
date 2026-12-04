@@ -121,6 +121,7 @@ namespace TheFirstKing.Presentation.Combat
         private readonly List<Vector3> _shotFrom = new List<Vector3>();
         private readonly List<Vector3> _shotTo = new List<Vector3>();
         private readonly List<float> _shotSeconds = new List<float>();
+        private readonly List<ShotKind> _shotKinds = new List<ShotKind>();
         private readonly List<SpriteRenderer> _sparks = new List<SpriteRenderer>();
         private readonly List<float> _sparkSeconds = new List<float>();
         private readonly List<Sprite> _sparkFrames = new List<Sprite>();
@@ -238,14 +239,15 @@ namespace TheFirstKing.Presentation.Combat
             _targetCorners[index] = Layout.CellToWorld(to);
         }
 
-        public void ShowShot(int attackerIndex, int targetIndex)
+        public void ShowShot(int attackerIndex, int targetIndex, ShotKind kind)
         {
-            if (_art == null || _art.ShotSprite == null)
+            Sprite sprite = ShotSprite(kind);
+            if (sprite == null)
             {
                 return;
             }
 
-            // From the middle of the shooter's tile to the middle of the target's, turned towards it.
+            // From the middle of the shooter's tile to the middle of the target's.
             Vector3 from = TileCentre(attackerIndex);
             Vector3 to = TileCentre(targetIndex);
             int shot = FreeEffect(_shots, "Shot");
@@ -254,15 +256,19 @@ namespace TheFirstKing.Presentation.Combat
                 _shotFrom.Add(from);
                 _shotTo.Add(to);
                 _shotSeconds.Add(0f);
+                _shotKinds.Add(kind);
             }
 
             _shotFrom[shot] = from;
             _shotTo[shot] = to;
             _shotSeconds[shot] = 0f;
+            _shotKinds[shot] = kind;
             SpriteRenderer renderer = _shots[shot];
-            renderer.sprite = _art.ShotSprite;
+            renderer.sprite = sprite;
             renderer.transform.position = from;
-            float degrees = Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg;
+
+            // An arrow points at its target; a stone is drawn as it is (T120).
+            float degrees = kind == ShotKind.Arrow ? Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg : 0f;
             renderer.transform.rotation = Quaternion.Euler(0f, 0f, degrees);
             renderer.enabled = true;
         }
@@ -351,15 +357,36 @@ namespace TheFirstKing.Presentation.Combat
                 }
 
                 _shotSeconds[i] += deltaSeconds;
-                float progress = _shotSeconds[i] / _art.ShotSeconds;
+                bool isStone = _shotKinds[i] == ShotKind.Stone;
+                float progress = _shotSeconds[i] / (isStone ? _art.StoneShotSeconds : _art.ShotSeconds);
                 if (progress >= 1f)
                 {
                     _shots[i].enabled = false;
                     continue;
                 }
 
-                _shots[i].transform.position = Vector3.Lerp(_shotFrom[i], _shotTo[i], progress);
+                Vector3 position = Vector3.Lerp(_shotFrom[i], _shotTo[i], progress);
+                if (isStone)
+                {
+                    // A parabola over the straight line: 0 at both ends, the full height halfway.
+                    position.y += 4f * _art.StoneArcHeight * _cellSize * progress * (1f - progress);
+                }
+
+                _shots[i].transform.position = position;
             }
+        }
+
+        private Sprite ShotSprite(ShotKind kind)
+        {
+            if (_art == null)
+            {
+                return null;
+            }
+
+            Sprite sprite = kind == ShotKind.Stone ? _art.StoneShotSprite : _art.ShotSprite;
+
+            // A slot left empty in the Inspector is not a C# null (T91): the Unity comparison catches it.
+            return sprite == null ? null : sprite;
         }
 
         private void AnimateSparks(float deltaSeconds)

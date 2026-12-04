@@ -18,8 +18,11 @@ MonoBehaviour:
   _idleFrameSeconds: 0.5
   _shotSprite: {fileID: 21300000, guid: 3653a3cd3d57d8840872a83548975668, type: 3}
   _shotSeconds: 0.2
-  _hitSparkFrames:
+  _stoneShotSprite: {fileID: 21300000, guid: 913e191dac25f024d878408b895d276d, type: 3}
+  _stoneShotSeconds: 0.35
+  _stoneArcHeight: 1.5
+  _deathSparkFrames:
   - {fileID: 21300000, guid: 93f171e8aa7f30d4c9d0ea26b3666ac1, type: 3}
   - {fileID: 21300000, guid: c7b2a6519e6954f479246067069a4293, type: 3}
   - {fileID: 21300000, guid: a9b9f7c59d73ae547a1e3aecd4edc79a, type: 3}
-  _hitSparkFrameSeconds: 0.08
+  _deathSparkFrameSeconds: 0.08

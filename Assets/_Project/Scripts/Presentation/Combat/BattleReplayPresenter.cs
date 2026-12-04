@@ -17,6 +17,8 @@ namespace TheFirstKing.Presentation.Combat
         private readonly BattlePlayback _playback;
         private readonly IBattleReplayView _board;
         private readonly Dictionary<BattleUnit, int> _markerIndexes = new Dictionary<BattleUnit, int>();
+        // Area shooters that already threw their stone this tick (an area attack reports one event per victim — T120).
+        private readonly HashSet<BattleUnit> _stonesThisTick = new HashSet<BattleUnit>();
 
         /// <param name="units">Every unit of the battle, in the order their markers are shown.</param>
         public BattleReplayPresenter(IReadOnlyList<BattleUnit> units, BattlePlayback playback, IBattleReplayView board)
@@ -44,6 +46,7 @@ namespace TheFirstKing.Presentation.Combat
 
         private void HandleTicked(IReadOnlyList<BattleEvent> events)
         {
+            _stonesThisTick.Clear();
             foreach (BattleEvent battleEvent in events)
             {
                 // The view decides nothing: each kind of event maps to one animation.
@@ -53,10 +56,7 @@ namespace TheFirstKing.Presentation.Combat
                         _board.MoveUnit(IndexOf(moved.Unit), moved.To);
                         break;
                     case UnitAttackedEvent attacked:
-                        if (IsShot(attacked))
-                        {
-                            _board.ShowShot(IndexOf(attacked.Unit), IndexOf(attacked.Target));
-                        }
+                        ShowShotIfAny(attacked);
 
                         float healthFraction = (float)attacked.TargetHealthAfter / attacked.Target.MaxHealth;
                         _board.ShowHit(IndexOf(attacked.Target), healthFraction);
@@ -68,11 +68,25 @@ namespace TheFirstKing.Presentation.Combat
             }
         }
 
-        private static bool IsShot(UnitAttackedEvent attacked)
+        private void ShowShotIfAny(UnitAttackedEvent attacked)
         {
-            // One projectile per shot of a single-target ranged troop. An area attack reports one event per victim,
-            // and the picture of an arrow does not fit a stone thrown at a crowd: its victims only flash.
-            return attacked.Style == AttackStyle.Ranged && attacked.Unit.AreaRadius == 0;
+            if (attacked.Style != AttackStyle.Ranged)
+            {
+                return;
+            }
+
+            if (attacked.Unit.AreaRadius == 0)
+            {
+                // One arrow per shot of a single-target ranged troop.
+                _board.ShowShot(IndexOf(attacked.Unit), IndexOf(attacked.Target), ShotKind.Arrow);
+                return;
+            }
+
+            // An area attack reports the main target first, then the troops around it: one stone, at the main target.
+            if (_stonesThisTick.Add(attacked.Unit))
+            {
+                _board.ShowShot(IndexOf(attacked.Unit), IndexOf(attacked.Target), ShotKind.Stone);
+            }
         }
 
         private int IndexOf(BattleUnit unit)

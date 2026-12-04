@@ -7,6 +7,7 @@ using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Combat.Behaviours;
 using TheFirstKing.Domain.Game;
 using TheFirstKing.Domain.Map;
+using TheFirstKing.Presentation.Audio;
 using TheFirstKing.Presentation.Combat;
 using TheFirstKing.Presentation.Map;
 using TheFirstKing.Presentation.Village;
@@ -40,6 +41,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         private readonly IRegionCatalog _regions;
         private readonly MainSceneContext _mainContext;
         private readonly MainNavigation _navigation;
+        private readonly BattleAudio _audio;
         private readonly List<IDisposable> _battleDisposables = new List<IDisposable>();
         private bool _isClosing;
 
@@ -48,6 +50,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
         /// <param name="speed">The speed chosen with the speed button, kept from one battle to the next.</param>
         /// <param name="playerUnits">The player's troops, in the order of the reserve list.</param>
         /// <param name="battleUnits">Every troop that can stand on the grid: the player's and the garrisons', with their art.</param>
+        /// <param name="audio">Music, effects and the sounds of the battle.</param>
         public BattleFlow(
             MonoBehaviour coroutineHost,
             BalanceConfigSO config,
@@ -59,7 +62,8 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             IBattleUnitCatalog battleUnits,
             IRegionCatalog regions,
             MainSceneContext mainContext,
-            MainNavigation navigation)
+            MainNavigation navigation,
+            BattleAudio audio)
         {
             _coroutineHost = coroutineHost != null ? coroutineHost : throw new ArgumentNullException(nameof(coroutineHost));
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
@@ -72,6 +76,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             _regions = regions ?? throw new ArgumentNullException(nameof(regions));
             _mainContext = mainContext != null ? mainContext : throw new ArgumentNullException(nameof(mainContext));
             _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
+            _audio = audio ?? throw new ArgumentNullException(nameof(audio));
         }
 
         /// <summary>
@@ -115,14 +120,31 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // Objects created at runtime from now on (troop markers) belong to Battle.
             SceneManager.SetActiveScene(battleScene);
             _mainContext.SetSceneVisible(false);
-            BindDeploy(AdditiveScenes.FindRoot<BattleSceneContext>(battleScene), region, deployment);
+            IDeployFeedback deployFeedback = BindDeploy(AdditiveScenes.FindRoot<BattleSceneContext>(battleScene), region, deployment);
+            BindBattleAudio(battleScene, deployment, deployFeedback);
         }
 
-        private void BindDeploy(BattleSceneContext context, IRegionDefinition region, BattleDeployment deployment)
+        private void BindBattleAudio(Scene battleScene, BattleDeployment deployment, IDeployFeedback deployFeedback)
+        {
+            _audio.Music.PlayBattle();
+            _battleDisposables.Add(new DeploySoundPresenter(deployment, deployFeedback, _audio.UnitSounds, _audio.InterfaceSounds, _audio.Sfx));
+
+            // After the deploy presenters: the reserve list's buttons already exist (T116).
+            var clicks = new ButtonClickSounds(_audio.Sfx, _audio.InterfaceSounds.Click);
+            foreach (GameObject root in battleScene.GetRootGameObjects())
+            {
+                clicks.Attach(root);
+            }
+
+            _battleDisposables.Add(clicks);
+        }
+
+        private IDeployFeedback BindDeploy(BattleSceneContext context, IRegionDefinition region, BattleDeployment deployment)
         {
             _battleDisposables.Add(new BattleBoardPresenter(deployment, _battleUnits, context.Board));
             _battleDisposables.Add(new ReserveListPresenter(_reserve, deployment, _playerUnits, context.ReserveList));
-            _battleDisposables.Add(new DeployDragPresenter(deployment, _reserve, _playerUnits, context.ReserveDrag, context.BoardPointer));
+            var dragPresenter = new DeployDragPresenter(deployment, _reserve, _playerUnits, context.ReserveDrag, context.BoardPointer);
+            _battleDisposables.Add(dragPresenter);
 
             // Counters are a damage calculator; area, charge and stationary troops are picked by the factory (T51).
             // The garrison fights with the strength of the day: the day cannot pass while a battle is open.
@@ -137,6 +159,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             var cancelPresenter = new CancelDeployPresenter(deployment, context.BackButton);
             _battleDisposables.Add(cancelPresenter);
             cancelPresenter.Cancelled += Close;
+            return dragPresenter;
         }
 
         private void StartBattle(BattleSceneContext context, IRegionDefinition region, IReadOnlyList<BattleUnit> units)
@@ -147,6 +170,9 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             // Subscribed before the runner starts, so no tick is ever missed; the speed is set before the first tick.
             _battleDisposables.Add(new BattleSpeedPresenter(_speed, playback, context.Speed));
             _battleDisposables.Add(new BattleReplayPresenter(units, playback, context.Replay));
+
+            // Created at "Confirmar": the horn sounds now; attacks, deaths and the jingle follow the replay.
+            _battleDisposables.Add(new BattleSoundPresenter(playback, _audio.UnitSounds, _audio.BattleSounds, _audio.Music, _audio.Sfx));
             var resultPresenter = new BattleResultPresenter(region, playback, _results, _regions, _battleUnits, context.Result);
             _battleDisposables.Add(resultPresenter);
             resultPresenter.Continued += Close;
@@ -175,6 +201,7 @@ namespace TheFirstKing.Infrastructure.Bootstrap
             SceneManager.SetActiveScene(_mainContext.gameObject.scene);
             _mainContext.SetSceneVisible(true);
             _navigation.ShowMap();
+            _audio.Music.PlayCampaign();
 
             _isClosing = false;
             IsOpen = false;

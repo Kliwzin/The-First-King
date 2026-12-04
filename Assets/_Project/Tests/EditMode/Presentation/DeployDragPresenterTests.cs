@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using TheFirstKing.Domain.Combat;
 using TheFirstKing.Domain.Combat.Behaviours;
 using TheFirstKing.Domain.Common;
+using TheFirstKing.Domain.Units;
 using TheFirstKing.Presentation.Combat;
 using UnityEngine;
 
@@ -17,6 +19,8 @@ namespace TheFirstKing.Tests.EditMode.Presentation
         private FakeOptionDragSource _reserveList;
         private FakeBattleBoardPointer _board;
         private DeployDragPresenter _presenter;
+        private List<IUnitDefinition> _removed;
+        private List<IUnitDefinition> _moved;
 
         [SetUp]
         public void SetUp()
@@ -26,6 +30,10 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             _reserveList = new FakeOptionDragSource();
             _board = new FakeBattleBoardPointer(_deployment.Width, _deployment.Height);
             _presenter = new DeployDragPresenter(_deployment, _deploy.Reserve, _deploy.PlayerUnits, _reserveList, _board);
+            _removed = new List<IUnitDefinition>();
+            _moved = new List<IUnitDefinition>();
+            _presenter.TroopRemoved += _removed.Add;
+            _presenter.TroopMoved += _moved.Add;
         }
 
         [TearDown]
@@ -292,6 +300,70 @@ namespace TheFirstKing.Tests.EditMode.Presentation
             DragFromReserve(TestDeploy.SwordsmanIndex, FakeBattleBoardPointer.ScreenOf(0, 0));
 
             Assert.That(_deployment.Attackers, Is.Empty);
+        }
+
+        [Test]
+        public void BoardDrop_DeployedTroopOnFreeTile_ReportsTheMove()
+        {
+            DragFromReserve(TestDeploy.ArcherIndex, FakeBattleBoardPointer.ScreenOf(0, 0));
+
+            DragOnBoard(new GridPosition(0, 0), FakeBattleBoardPointer.ScreenOf(2, 5));
+
+            Assert.That(_moved, Is.EqualTo(new IUnitDefinition[] { _deploy.Archer }));
+            Assert.That(_removed, Is.Empty);
+        }
+
+        [Test]
+        public void BoardDrop_OnItsOwnTileOrAnotherTroopOrOutsideTheZone_ReportsNothing()
+        {
+            DragFromReserve(TestDeploy.SwordsmanIndex, FakeBattleBoardPointer.ScreenOf(0, 0));
+            DragFromReserve(TestDeploy.ArcherIndex, FakeBattleBoardPointer.ScreenOf(1, 0));
+
+            DragOnBoard(new GridPosition(0, 0), FakeBattleBoardPointer.ScreenOf(0, 0));
+            DragOnBoard(new GridPosition(0, 0), FakeBattleBoardPointer.ScreenOf(1, 0));
+            DragOnBoard(new GridPosition(0, 0), FakeBattleBoardPointer.ScreenOf(4, 0));
+
+            Assert.That(_moved, Is.Empty);
+            Assert.That(_removed, Is.Empty);
+        }
+
+        [Test]
+        public void BoardDrop_OffTheGrid_ReportsTheRemoval()
+        {
+            DragFromReserve(TestDeploy.SwordsmanIndex, FakeBattleBoardPointer.ScreenOf(0, 0));
+
+            DragOnBoard(new GridPosition(0, 0), OutsideGrid);
+
+            Assert.That(_removed, Is.EqualTo(new IUnitDefinition[] { _deploy.Swordsman }));
+            Assert.That(_moved, Is.Empty);
+        }
+
+        [Test]
+        public void RightClick_DeployedTroop_ReportsTheRemoval()
+        {
+            DragFromReserve(TestDeploy.ArcherIndex, FakeBattleBoardPointer.ScreenOf(2, 2));
+
+            _board.RightClick(new GridPosition(2, 2));
+
+            Assert.That(_removed, Is.EqualTo(new IUnitDefinition[] { _deploy.Archer }));
+        }
+
+        [Test]
+        public void ReserveDropAndReturnAll_ReportNothing()
+        {
+            DragFromReserve(TestDeploy.SwordsmanIndex, FakeBattleBoardPointer.ScreenOf(0, 0));
+            _deployment.ReturnAllToReserve();
+
+            Assert.That(_moved, Is.Empty);
+            Assert.That(_removed, Is.Empty);
+        }
+
+        [Test]
+        public void RightClick_EmptyTile_ReportsNothing()
+        {
+            _board.RightClick(new GridPosition(1, 1));
+
+            Assert.That(_removed, Is.Empty);
         }
 
         private void DragFromReserve(int index, Vector2 dropPosition)

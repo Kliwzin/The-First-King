@@ -16,7 +16,7 @@ namespace TheFirstKing.Presentation.Combat
     /// While dragging, the tile under the pointer is highlighted green (can land) or red (cannot).
     /// A drop on a tile where the troop cannot land does nothing: the troop stays where it was.
     /// </summary>
-    public sealed class DeployDragPresenter : IDisposable
+    public sealed class DeployDragPresenter : IDeployFeedback, IDisposable
     {
         private readonly BattleDeployment _deployment;
         private readonly IReadOnlyReserve _reserve;
@@ -27,6 +27,12 @@ namespace TheFirstKing.Presentation.Combat
         // At most one is set: the troop dragged out of the reserve, or the tile of the deployed troop being dragged.
         private IUnitDefinition _draggedFromReserve;
         private GridPosition? _draggedFromTile;
+
+        /// <inheritdoc />
+        public event Action<IUnitDefinition> TroopRemoved;
+
+        /// <inheritdoc />
+        public event Action<IUnitDefinition> TroopMoved;
 
         public DeployDragPresenter(
             BattleDeployment deployment,
@@ -123,11 +129,14 @@ namespace TheFirstKing.Presentation.Combat
             }
             else if (!isOverGrid)
             {
-                _deployment.ReturnToReserve(_draggedFromTile.Value);
+                Remove(_draggedFromTile.Value);
             }
-            else if (CanLandOn(cell))
+            else if (cell != _draggedFromTile.Value && _deployment.CanDeployAt(cell))
             {
+                // Dropped on its own tile, the troop simply stays there: no move to report.
+                IUnitDefinition unit = UnitAt(_draggedFromTile.Value);
                 _deployment.Move(_draggedFromTile.Value, cell);
+                TroopMoved?.Invoke(unit);
             }
 
             _draggedFromReserve = null;
@@ -138,8 +147,21 @@ namespace TheFirstKing.Presentation.Combat
         {
             if (!_deployment.IsConfirmed && !IsDragging && _deployment.TryGetAttackerAt(cell, out _))
             {
-                _deployment.ReturnToReserve(cell);
+                Remove(cell);
             }
+        }
+
+        private void Remove(GridPosition cell)
+        {
+            IUnitDefinition unit = UnitAt(cell);
+            _deployment.ReturnToReserve(cell);
+            TroopRemoved?.Invoke(unit);
+        }
+
+        private IUnitDefinition UnitAt(GridPosition cell)
+        {
+            _deployment.TryGetAttackerAt(cell, out UnitPlacement placement);
+            return placement.Unit;
         }
 
         private bool CanLandOn(GridPosition cell)

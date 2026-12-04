@@ -8,9 +8,9 @@ namespace TheFirstKing.Presentation.Village
     /// <summary>
     /// Turns pointer input on the village grid into actions. While a building is being placed,
     /// the ghost (with the building's picture) follows the pointer and a click builds it; otherwise a click selects the
-    /// building under the pointer. Right click or ESC cancels.
+    /// building under the pointer. Right click or ESC cancels. A click on a red ghost is reported (<see cref="PlacementRejected"/>).
     /// </summary>
-    public sealed class VillagePointerPresenter : IDisposable
+    public sealed class VillagePointerPresenter : IDisposable, IPlacementFeedback
     {
         private readonly ConstructionService _constructionService;
         private readonly IReadOnlyBuildingRegistry _registry;
@@ -22,6 +22,9 @@ namespace TheFirstKing.Presentation.Village
         private GridPosition _hoveredCell;
         private bool _isHovering;
         private bool _isDisposed;
+
+        /// <summary>The player clicked a red ghost: nothing was built and the placement goes on.</summary>
+        public event Action PlacementRejected;
 
         public VillagePointerPresenter(
             ConstructionService constructionService,
@@ -113,6 +116,7 @@ namespace TheFirstKing.Presentation.Village
             // A click on a red ghost does nothing: the player keeps placing until a valid cell or a cancel.
             if (_constructionService.ValidatePlacement(definition, origin) != PlacementStatus.Valid)
             {
+                PlacementRejected?.Invoke();
                 return;
             }
 

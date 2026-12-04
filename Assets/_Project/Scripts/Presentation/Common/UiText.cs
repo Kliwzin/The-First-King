@@ -35,6 +35,8 @@ namespace TheFirstKing.Presentation.Common
         private const string UnitCountFormat = "{0} ×{1}";
         private const string TrainingQueueFormat = "Na fila: {0}";
         private const string ReserveFormat = "Reserva: {0}";
+        private const string SoundOnLabel = "Som: ligado";
+        private const string SoundOffLabel = "Som: desligado";
         private const string BattleVictory = "Vitória!";
         private const string BattleDefeat = "Derrota!";
         private const string OwnedRegionTitleFormat = "{0} (sua)";
@@ -418,6 +420,12 @@ namespace TheFirstKing.Presentation.Common
         public static string Lines(IReadOnlyList<string> lines)
         {
             return string.Join(LineSeparator, lines);
+        }
+
+        /// <summary>The label of the sound button: "Som: ligado" / "Som: desligado".</summary>
+        public static string SoundToggle(bool isOn)
+        {
+            return isOn ? SoundOnLabel : SoundOffLabel;
         }
     }
 }

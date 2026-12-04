@@ -1,0 +1,397 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4fcc40a2e795e429e7b171fc4274b2, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: TheFirstKing.Data::TheFirstKing.Data.Audio.AudioLibrarySO
+  _campaignMusic:
+    _clips:
+    - {fileID: 8300000, guid: 87e6675c26e41df4ba65c895a1321d15, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _battleMusic:
+    _clips:
+    - {fileID: 8300000, guid: 125f1e77ea724d04f9bef222c417d218, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _click:
+    _clips:
+    - {fileID: 8300000, guid: 0ba13478bad48334aa14ef867f7923f9, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _error:
+    _clips:
+    - {fileID: 8300000, guid: 92d0727cfbce4d347bf3e9ef582354b4, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _build:
+    _clips:
+    - {fileID: 8300000, guid: 5af2cc39490c5ba48a70e6343929dd5c, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _workDone:
+    _clips:
+    - {fileID: 8300000, guid: 017ee160373f5f9409b2af5d992df332, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _passDay:
+    _clips:
+    - {fileID: 8300000, guid: ee69551dffd941346b5120051fe8bd21, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _collect:
+  - _resource: 0
+    _sound:
+      _clips:
+      - {fileID: 8300000, guid: e510d552a8e466f4f90f2e6008667d2a, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _resource: 1
+    _sound:
+      _clips:
+      - {fileID: 8300000, guid: 787ceb4079c2a6f4989b8c93a8f31f4b, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _resource: 2
+    _sound:
+      _clips:
+      - {fileID: 8300000, guid: a60586a328ca36448b76d57252cd3f29, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _resource: 3
+    _sound:
+      _clips:
+      - {fileID: 8300000, guid: 7ba3d58bf909cd341a2ddad7cc03ad26, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  _collectDelaySeconds: 0.25
+  _workDoneDelaySeconds: 0.5
+  _battleStart:
+    _clips:
+    - {fileID: 8300000, guid: 0739cd3e859c25b48b253a47c95774a4, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _victory:
+    _clips:
+    - {fileID: 8300000, guid: 7c3739aa1b2fb1747908315f50fa19f6, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _defeat:
+    _clips:
+    - {fileID: 8300000, guid: ea41fd48f0878274bbb9de551befe9fd, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _maxSameSoundPerTick: 2
+  _areaImpactDelaySeconds: 0.35
+  _defaultMeleeAttack:
+    _clips:
+    - {fileID: 8300000, guid: ca83c360e5d40b440be87ed1a54b179e, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0.06
+  _defaultRangedAttack:
+    _clips:
+    - {fileID: 8300000, guid: 71f3ac0cc7be05a4ebcc6d3d0ec59e14, type: 3}
+    - {fileID: 8300000, guid: a64d19ecf0572a145873ac700fe88fee, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _defaultDeath:
+    _clips:
+    - {fileID: 8300000, guid: deb4efcec15256e4daa8c568c64b057e, type: 3}
+    _volumeDb: 0
+    _pitchVariation: 0
+  _defaultSelect:
+    _clips: []
+    _volumeDb: 0
+    _pitchVariation: 0
+  _units:
+  - _unit: {fileID: 11400000, guid: 89456911c68d1594bb2662087e75b27d, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: ca83c360e5d40b440be87ed1a54b179e, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0.06
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 4b71a2726e1b64c4e835c5fa72159c66, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 0c553d527fa972040b4da77763e6c77b, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 7826a4017d5aa9a46a6898c6962850ba, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 3d52a25d67e33b845a880b2de160039a, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 7298944313ae3db41bd1c7412bce1eca, type: 2}
+    _attack:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: a8d76b047cf2d664489613cec1c9715f, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: f18ea28595c1a4546828e9d9cb5b8eed, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 3f1c45394d8508f499507ad2c36ce9ab, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 65ea979cde1ef0341a5eec27aa264d54, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: e7934ec96e7812f4e9ec96444016dc65, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: d3e576b02a843dc46b056da870f6e105, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 803c6db849c9779468fd0fb3035203a8, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips:
+      - {fileID: 8300000, guid: fd6b658409d74994fad923528b68376b, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 90477fcf3c8719c49ac1ea8c5a1867f1, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 5a8c4e327cfc38b40b2fb3bdbff1944e, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 7fb1610aeecb9cc42952c685ea152ebf, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 1be0075055f0c044fa9f6b5be3a61bec, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 0167065d971009a4d92b4d8ce53955e3, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 6c8f7d8eaa335344187994352f58dbff, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips:
+      - {fileID: 8300000, guid: fd6b658409d74994fad923528b68376b, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 452804dcf2876734a808a2e592a87e5d, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 8872cb02b9fea9d48906a42f976cede5, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips:
+      - {fileID: 8300000, guid: 5b34b698bd70d8c46a02746e0d48830e, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips:
+      - {fileID: 8300000, guid: 2f36e3f891db47640a9cef2c89916d00, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips:
+      - {fileID: 8300000, guid: dcb13381d707b0c46b75f675e58cdf49, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 32b664b53d27a7946b62ed916976e833, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: a1fc93d37ad4f2e49b7fdc238ff5560c, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 805753c39014a4e4ab66764af38073b5, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: b119d87679a9b6041b23788a9d24f4d4, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: e1768921003950e46825599760c3f21f, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 6df13fc5011cd444e84ef4941631ddcf, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: e95e4eee6f84c4b47b77781b19ae09d7, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 43b43ff20c315ab4bbc76d77a4ee7d92, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 93442969bcdf3824f8b19c21d0983646, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 5a8c4e327cfc38b40b2fb3bdbff1944e, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 773a625340e656d44a22757745418c60, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 212145494df187b469466d3cd5790250, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips:
+      - {fileID: 8300000, guid: fd6b658409d74994fad923528b68376b, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+  - _unit: {fileID: 11400000, guid: 6cc3126b44e477a4693fb2e86a10def9, type: 2}
+    _attack:
+      _clips:
+      - {fileID: 8300000, guid: 0167065d971009a4d92b4d8ce53955e3, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0
+    _areaImpact:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _select:
+      _clips: []
+      _volumeDb: 0
+      _pitchVariation: 0
+    _death:
+      _clips:
+      - {fileID: 8300000, guid: fd6b658409d74994fad923528b68376b, type: 3}
+      _volumeDb: 0
+      _pitchVariation: 0

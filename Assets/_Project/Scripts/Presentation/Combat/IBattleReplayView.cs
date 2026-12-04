@@ -11,8 +11,8 @@ namespace TheFirstKing.Presentation.Combat
         /// <summary>Slides the troop to a neighbouring cell.</summary>
         void MoveUnit(int index, GridPosition to);
 
-        /// <summary>Sends a projectile from one troop to another (a shot of a ranged troop).</summary>
-        void ShowShot(int attackerIndex, int targetIndex);
+        /// <summary>Sends a projectile from one troop to another: an arrow for a single-target shot, a stone for an area shot (T120).</summary>
+        void ShowShot(int attackerIndex, int targetIndex, ShotKind kind);
 
         /// <summary>Flashes the troop and sets its health bar (0 = empty, 1 = full).</summary>
         void ShowHit(int index, float healthFraction);
